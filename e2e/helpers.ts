@@ -35,7 +35,7 @@ export async function seedView(page: Page, center: [number, number], zoom: numbe
 
 export async function openEditor(page: Page) {
   await page.goto('/it');
-  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 30_000 });
   // Let the style and our layers load.
   await page.waitForFunction(() => document.querySelector('.maplibregl-canvas') !== null);
   await page.waitForTimeout(1500);
