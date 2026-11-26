@@ -42,7 +42,16 @@ export const POI_CATEGORIES = [
 ] as const;
 export const PoiCategorySchema = z.enum(POI_CATEGORIES);
 export type PoiCategory = z.infer<typeof PoiCategorySchema>;
-export const PoiVisibilitySchema = z.record(PoiCategorySchema, z.boolean());
+/** Missing categories (older or hand-written files) default to hidden. */
+export const PoiVisibilitySchema = z
+  .partialRecord(PoiCategorySchema, z.boolean())
+  .transform(
+    (p) =>
+      Object.fromEntries(POI_CATEGORIES.map((c) => [c, p[c] ?? false])) as Record<
+        PoiCategory,
+        boolean
+      >,
+  );
 
 export const BASEMAPS = ['liberty', 'positron', 'bright'] as const;
 export const BasemapSchema = z.enum(BASEMAPS);

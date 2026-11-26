@@ -19,6 +19,7 @@ const ServerEnvSchema = z
     ORS_BASE_URL: z.url().default('https://api.openrouteservice.org'),
     OVERPASS_URLS: csv.default([
       'https://overpass-api.de/api/interpreter',
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
       'https://overpass.private.coffee/api/interpreter',
     ]),
     PHOTON_URL: z.url().default('https://photon.komoot.io'),

@@ -113,6 +113,25 @@
     "label": "Etichetta",
     "showLabel": "Mostra il nome sulla mappa",
     "labelColor": "Colore testo",
-    "labelSize": "Dimensione"
+    "labelSize": "Dimensione",
+    "osm": {
+      "loading": "Cerco le aree in questo punto…",
+      "choose": "Scegli l'area da evidenziare",
+      "empty": "Nessuna piazza, edificio o parco trovato in questo punto.",
+      "error": "Il servizio OpenStreetMap non risponde. Riprova tra poco.",
+      "useFootprint": "Usa la sagoma dalla mappa",
+      "kinds": {
+        "building": "Edificio",
+        "square": "Piazza / area pedonale",
+        "park": "Parco o giardino",
+        "leisure": "Area sportiva o ricreativa",
+        "amenity": "Servizio",
+        "attraction": "Luogo di interesse",
+        "landuse": "Area urbana",
+        "district": "Quartiere / zona",
+        "natural": "Area naturale",
+        "other": "Area"
+      }
+    }
   }
 }

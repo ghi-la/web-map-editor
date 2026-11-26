@@ -10,6 +10,8 @@ import { MapCanvas } from '@/features/map';
 import { PoiLayersSync } from '@/features/poi';
 import { PersistStatus, ProjectTitle, StorageBanner } from '@/features/project';
 import { SearchBox } from '@/features/search';
+import { OsmZonePicker } from '@/features/zones';
+import { useEditorUi } from '@/stores/editor-ui';
 import { useProjectStore } from '@/stores/project';
 import { DrawingBridge } from './drawing-bridge';
 import { ElementLayers } from './element-layers';
@@ -23,6 +25,7 @@ export function Editor() {
   const t = useTranslations();
   const interactions = useMapInteractions();
   const basemap = useProjectStore((s) => s.doc.basemap);
+  const osmPicking = useEditorUi((s) => s.tool.kind === 'zone' && s.tool.mode === 'osm');
   useShortcuts();
 
   return (
@@ -61,6 +64,7 @@ export function Editor() {
               <ElementLayers />
               {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
               <DrawingBridge key={basemap} />
+              <OsmZonePicker active={osmPicking} />
             </MapCanvas>
           </Box>
           <Drawer

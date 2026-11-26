@@ -113,6 +113,25 @@
     "label": "Label",
     "showLabel": "Show the name on the map",
     "labelColor": "Text color",
-    "labelSize": "Size"
+    "labelSize": "Size",
+    "osm": {
+      "loading": "Looking for areas at this point…",
+      "choose": "Choose the area to highlight",
+      "empty": "No square, building or park found at this point.",
+      "error": "The OpenStreetMap service is not responding. Try again shortly.",
+      "useFootprint": "Use the footprint from the map",
+      "kinds": {
+        "building": "Building",
+        "square": "Square / pedestrian area",
+        "park": "Park or garden",
+        "leisure": "Sports or leisure area",
+        "amenity": "Facility",
+        "attraction": "Point of interest",
+        "landuse": "Urban area",
+        "district": "District",
+        "natural": "Natural area",
+        "other": "Area"
+      }
+    }
   }
 }

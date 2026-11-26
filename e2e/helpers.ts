@@ -1,5 +1,38 @@
 import { expect, type Page } from '@playwright/test';
 
+/** Start with an empty project centered on the given view (before the app boots). */
+export async function seedView(page: Page, center: [number, number], zoom: number) {
+  await page.addInitScript(
+    ({ center, zoom }) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      const now = new Date().toISOString();
+      localStorage.setItem(
+        'event-map-editor:project',
+        JSON.stringify({
+          version: 1,
+          state: {
+            unexported: false,
+            view: { center, zoom, bearing: 0, pitch: 0 },
+            doc: {
+              schemaVersion: 1,
+              id: 'p',
+              name: 'E2E',
+              createdAt: now,
+              updatedAt: now,
+              basemap: 'liberty',
+              dimBasemap: false,
+              poi: {},
+              elements: [],
+            },
+          },
+        }),
+      );
+    },
+    { center, zoom },
+  );
+}
+
 export async function openEditor(page: Page) {
   await page.goto('/it');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();

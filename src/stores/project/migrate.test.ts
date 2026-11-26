@@ -32,6 +32,13 @@ describe('migrate', () => {
     }
   });
 
+  it('fills missing POI categories', () => {
+    const raw = { ...JSON.parse(JSON.stringify(createEmptyProject())), poi: { food: true } };
+    const p = migrate(raw);
+    expect(p.poi.food).toBe(true);
+    expect(p.poi.museums).toBe(false);
+  });
+
   it('applies defaults for optional flags', () => {
     const raw = JSON.parse(JSON.stringify(createEmptyProject()));
     delete raw.dimBasemap;
