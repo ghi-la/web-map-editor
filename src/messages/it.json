@@ -6,7 +6,11 @@
   },
   "map": {
     "basemap": "Mappa di base",
-    "basemaps": { "liberty": "Colorata", "positron": "Chiara", "bright": "Vivace" },
+    "basemaps": {
+      "liberty": "Colorata",
+      "positron": "Chiara",
+      "bright": "Vivace"
+    },
     "dimBasemap": "Attenua mappa di base",
     "loading": "Caricamento mappa…",
     "styleError": "Impossibile caricare lo stile della mappa.",
@@ -41,5 +45,74 @@
       "quota": "Spazio di salvataggio del browser esaurito: le ultime modifiche non sono salvate. Esporta il JSON.",
       "unavailable": "Salvataggio automatico non disponibile in questo browser (navigazione privata?). Esporta il JSON."
     }
+  },
+  "common": {
+    "hex": "Esadecimale"
+  },
+  "panel": {
+    "properties": "Proprietà",
+    "map": "Mappa",
+    "layers": "Elementi"
+  },
+  "tools": {
+    "label": "Strumenti",
+    "select": "Seleziona",
+    "zone": "Zona",
+    "route": "Percorso",
+    "note": "Post-it",
+    "toCancel": "per annullare",
+    "zoneModes": {
+      "polygon": "Poligono",
+      "freehand": "Mano libera",
+      "rectangle": "Rettangolo",
+      "circle": "Cerchio",
+      "osm": "Clic su piazza o edificio"
+    },
+    "zoneHints": {
+      "polygon": "Clicca per aggiungere vertici, clicca sul primo punto per chiudere",
+      "freehand": "Clicca, muovi il mouse per disegnare, clicca per chiudere",
+      "rectangle": "Clicca su un angolo, poi sull'angolo opposto",
+      "circle": "Clicca sul centro, poi per fissare il raggio",
+      "osm": "Clicca su una piazza, un edificio o un parco"
+    },
+    "routeModes": {
+      "snapped": "Su strada",
+      "polyline": "Polilinea",
+      "freehand": "Mano libera"
+    },
+    "routeHints": {
+      "snapped": "Clicca per aggiungere tappe: il percorso segue le strade. Esc per finire",
+      "polyline": "Clicca per aggiungere punti, clicca sull'ultimo punto per finire",
+      "freehand": "Clicca, muovi il mouse per disegnare, clicca per finire"
+    },
+    "noteHint": "Clicca su una zona, un percorso o un punto della mappa"
+  },
+  "elements": {
+    "noSelection": "Seleziona un elemento sulla mappa o disegnane uno nuovo con gli strumenti a sinistra.",
+    "name": "Nome",
+    "types": {
+      "zone": "Zona",
+      "route": "Percorso",
+      "note": "Post-it"
+    },
+    "hide": "Nascondi",
+    "show": "Mostra",
+    "lock": "Blocca",
+    "unlock": "Sblocca",
+    "duplicate": "Duplica",
+    "delete": "Elimina"
+  },
+  "zones": {
+    "fill": "Riempimento",
+    "fillColor": "Colore",
+    "fillOpacity": "Opacità",
+    "stroke": "Bordo",
+    "strokeColor": "Colore",
+    "strokeWidth": "Spessore",
+    "dashed": "Tratteggiato",
+    "label": "Etichetta",
+    "showLabel": "Mostra il nome sulla mappa",
+    "labelColor": "Colore testo",
+    "labelSize": "Dimensione"
   }
 }

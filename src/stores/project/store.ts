@@ -128,6 +128,8 @@ export const projectStorage = createDebouncedStorage(() =>
 // Store
 // ---------------------------------------------------------------------------
 
+export const HISTORY_COALESCE_MS = 400;
+
 const touch = (doc: ProjectDoc): ProjectDoc => ({ ...doc, updatedAt: new Date().toISOString() });
 
 export const useProjectStore = create<ProjectState>()(
@@ -210,6 +212,18 @@ export const useProjectStore = create<ProjectState>()(
         partialize: (s) => ({ doc: s.doc }),
         equality: (a, b) => a.doc === b.doc,
         limit: 200,
+        // Coalesce bursts (slider drags, vertex drags, typing) into one undo step:
+        // only the first change of a burst records the state before it.
+        handleSet: (handleSet) => {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          return (pastState, replace, currentState, delta) => {
+            if (!timer) {
+              (handleSet as (...a: unknown[]) => void)(pastState, replace, currentState, delta);
+            }
+            clearTimeout(timer);
+            timer = setTimeout(() => (timer = undefined), HISTORY_COALESCE_MS);
+          };
+        },
       },
     ),
     {

@@ -5,16 +5,26 @@ import MapIcon from '@mui/icons-material/Map';
 import { useTranslations } from 'next-intl';
 import { MapProvider } from '@vis.gl/react-maplibre';
 import { LocaleSwitcher } from '@/components/locale-switcher';
-import { PanelSection } from '@/components/panel-section';
-import { BasemapSwitcher, MapCanvas } from '@/features/map';
-import { PoiLayersSync, PoiToggles } from '@/features/poi';
+import { ToolBar, ToolHint } from '@/features/drawing';
+import { MapCanvas } from '@/features/map';
+import { PoiLayersSync } from '@/features/poi';
 import { PersistStatus, ProjectTitle, StorageBanner } from '@/features/project';
 import { SearchBox } from '@/features/search';
+import { useProjectStore } from '@/stores/project';
+import { DrawingBridge } from './drawing-bridge';
+import { ElementLayers } from './element-layers';
+import { SidePanel } from './side-panel';
+import { useMapInteractions } from './use-map-interactions';
+import { useShortcuts } from './use-shortcuts';
 
 const PANEL_WIDTH = 320;
 
 export function Editor() {
   const t = useTranslations();
+  const interactions = useMapInteractions();
+  const basemap = useProjectStore((s) => s.doc.basemap);
+  useShortcuts();
+
   return (
     <MapProvider>
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>
@@ -44,8 +54,13 @@ export function Editor() {
         <StorageBanner />
         <Box sx={{ flex: 1, display: 'flex', minHeight: 0 }}>
           <Box component="main" sx={{ flex: 1, position: 'relative', minWidth: 0 }}>
-            <MapCanvas>
+            <ToolBar />
+            <ToolHint />
+            <MapCanvas {...interactions}>
               <PoiLayersSync />
+              <ElementLayers />
+              {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
+              <DrawingBridge key={basemap} />
             </MapCanvas>
           </Box>
           <Drawer
@@ -56,12 +71,7 @@ export function Editor() {
               '& .MuiDrawer-paper': { width: PANEL_WIDTH, position: 'relative' },
             }}
           >
-            <PanelSection title={t('map.basemap')}>
-              <BasemapSwitcher />
-            </PanelSection>
-            <PanelSection title={t('poi.title')}>
-              <PoiToggles />
-            </PanelSection>
+            <SidePanel />
           </Drawer>
         </Box>
         <PersistStatus />

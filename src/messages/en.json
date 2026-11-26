@@ -6,7 +6,11 @@
   },
   "map": {
     "basemap": "Basemap",
-    "basemaps": { "liberty": "Colorful", "positron": "Light", "bright": "Bright" },
+    "basemaps": {
+      "liberty": "Colorful",
+      "positron": "Light",
+      "bright": "Bright"
+    },
     "dimBasemap": "Dim basemap",
     "loading": "Loading map…",
     "styleError": "Could not load the map style.",
@@ -41,5 +45,74 @@
       "quota": "Browser storage is full: latest changes are not saved. Export the JSON.",
       "unavailable": "Autosave is unavailable in this browser (private mode?). Export the JSON."
     }
+  },
+  "common": {
+    "hex": "Hex"
+  },
+  "panel": {
+    "properties": "Properties",
+    "map": "Map",
+    "layers": "Elements"
+  },
+  "tools": {
+    "label": "Tools",
+    "select": "Select",
+    "zone": "Zone",
+    "route": "Route",
+    "note": "Sticky note",
+    "toCancel": "to cancel",
+    "zoneModes": {
+      "polygon": "Polygon",
+      "freehand": "Freehand",
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "osm": "Click a square or building"
+    },
+    "zoneHints": {
+      "polygon": "Click to add vertices, click the first point to close",
+      "freehand": "Click, move the mouse to draw, click to close",
+      "rectangle": "Click a corner, then the opposite corner",
+      "circle": "Click the center, then click to set the radius",
+      "osm": "Click a square, a building or a park"
+    },
+    "routeModes": {
+      "snapped": "Follow streets",
+      "polyline": "Polyline",
+      "freehand": "Freehand"
+    },
+    "routeHints": {
+      "snapped": "Click to add stops: the route follows the streets. Esc to finish",
+      "polyline": "Click to add points, click the last point to finish",
+      "freehand": "Click, move the mouse to draw, click to finish"
+    },
+    "noteHint": "Click a zone, a route or a point on the map"
+  },
+  "elements": {
+    "noSelection": "Select an element on the map or draw a new one with the tools on the left.",
+    "name": "Name",
+    "types": {
+      "zone": "Zone",
+      "route": "Route",
+      "note": "Sticky note"
+    },
+    "hide": "Hide",
+    "show": "Show",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "duplicate": "Duplicate",
+    "delete": "Delete"
+  },
+  "zones": {
+    "fill": "Fill",
+    "fillColor": "Color",
+    "fillOpacity": "Opacity",
+    "stroke": "Outline",
+    "strokeColor": "Color",
+    "strokeWidth": "Width",
+    "dashed": "Dashed",
+    "label": "Label",
+    "showLabel": "Show the name on the map",
+    "labelColor": "Text color",
+    "labelSize": "Size"
   }
 }

@@ -17,6 +17,9 @@ export interface EditorUiState {
   /** Element being edited with vertex handles (Terra Draw select / waypoint editing). */
   editingId: string | null;
   rightPanelOpen: boolean;
+  /** Timestamp of the last drawing completion: the click that finished it must not (de)select. */
+  lastDrawFinishedAt: number;
+  markDrawFinished: () => void;
   setTool: (tool: Tool) => void;
   select: (id: string | null) => void;
   setEditing: (id: string | null) => void;
@@ -28,6 +31,8 @@ export const useEditorUi = create<EditorUiState>()((set) => ({
   selectedId: null,
   editingId: null,
   rightPanelOpen: true,
+  lastDrawFinishedAt: 0,
+  markDrawFinished: () => set({ lastDrawFinishedAt: Date.now() }),
   setTool: (tool) => set({ tool, editingId: null }),
   select: (selectedId) =>
     set((s) => ({ selectedId, editingId: s.editingId === selectedId ? s.editingId : null })),

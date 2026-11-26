@@ -1,5 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createDebouncedStorage, onPersistStatus, toProject, useProjectStore } from './store';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createDebouncedStorage,
+  HISTORY_COALESCE_MS,
+  onPersistStatus,
+  toProject,
+  useProjectStore,
+} from './store';
 import {
   createEmptyProject,
   DEFAULT_NOTE_STYLE,
@@ -31,11 +37,16 @@ const zone = (id: string): Zone => ({
 
 const reset = () => {
   useProjectStore.getState().replaceProject(createEmptyProject());
+  vi.advanceTimersByTime(HISTORY_COALESCE_MS * 2);
   useProjectStore.temporal.getState().clear();
 };
 
 describe('project store', () => {
-  beforeEach(reset);
+  beforeEach(() => {
+    vi.useFakeTimers();
+    reset();
+  });
+  afterEach(() => vi.useRealTimers());
 
   it('adds, reorders, duplicates and removes elements', () => {
     const s = () => useProjectStore.getState();
@@ -81,6 +92,20 @@ describe('project store', () => {
     expect(s().view.center).toEqual([10, 45]);
     temporal().redo();
     expect(s().doc.elements).toHaveLength(1);
+  });
+
+  it('coalesces bursts of edits into a single undo step', () => {
+    const s = () => useProjectStore.getState();
+    const temporal = () => useProjectStore.temporal.getState();
+    s().addElement(zone('a'));
+    vi.advanceTimersByTime(HISTORY_COALESCE_MS * 2);
+    for (let i = 1; i <= 10; i++) {
+      s().updateElement<Zone>('a', (z) => ({ ...z, style: { ...z.style, fillOpacity: i / 10 } }));
+      vi.advanceTimersByTime(50);
+    }
+    expect(temporal().pastStates).toHaveLength(2);
+    temporal().undo();
+    expect((s().doc.elements[0] as Zone).style.fillOpacity).toBe(DEFAULT_ZONE_STYLE.fillOpacity);
   });
 
   it('rebuilds a full project with toProject', () => {
