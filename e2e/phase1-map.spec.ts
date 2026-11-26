@@ -23,6 +23,7 @@ test('search flies to a place; view and POI toggles survive reload', async ({ pa
   await page.getByPlaceholder('Cerca un luogo…').fill('duomo milano');
   await page.getByRole('option', { name: 'Piazza del Duomo, Milano' }).click();
 
+  await page.getByRole('tab', { name: 'Mappa' }).click();
   await page.getByRole('checkbox', { name: 'Ristoranti e bar' }).check();
   await page.getByRole('button', { name: 'Chiara' }).click();
 
@@ -39,6 +40,7 @@ test('search flies to a place; view and POI toggles survive reload', async ({ pa
     .toEqual([expect.closeTo(9.1919, 2), expect.closeTo(45.4641, 2)]);
 
   await page.reload();
+  await page.getByRole('tab', { name: 'Mappa' }).click();
   await expect(page.getByRole('checkbox', { name: 'Ristoranti e bar' })).toBeChecked();
   await expect(page.getByRole('button', { name: 'Chiara' })).toHaveAttribute(
     'aria-pressed',
