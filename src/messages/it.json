@@ -9,12 +9,14 @@
     "basemaps": {
       "liberty": "Colorata",
       "positron": "Chiara",
-      "bright": "Vivace"
+      "bright": "Vivace",
+      "satellite": "Satellite"
     },
     "dimBasemap": "Attenua mappa di base",
     "loading": "Caricamento mappa…",
     "styleError": "Impossibile caricare lo stile della mappa.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "satelliteLabels": "Nomi e punti di interesse sulla foto"
   },
   "poi": {
     "title": "Punti di interesse",
@@ -28,6 +30,14 @@
       "streetNames": "Nomi di vie e piazze",
       "placeNames": "Nomi di quartieri",
       "housenumbers": "Numeri civici"
+    },
+    "inView": "Punti in quest'area",
+    "list": {
+      "label": "Punti di interesse nell'area visibile",
+      "summary": "{count, plural, =0 {Nessun punto visibile in quest'area} one {# punto in quest'area} other {# punti in quest'area}}{hidden, plural, =0 {} one {, # nascosto} other {, # nascosti}}. Clicca per mostrarli o nasconderli.",
+      "showAll": "Mostra tutti",
+      "hideAll": "Nascondi tutti",
+      "restoreAll": "Mostra di nuovo tutti i punti nascosti ({count})"
     }
   },
   "search": {
@@ -101,14 +111,14 @@
       "freehand": "Mano libera",
       "rectangle": "Rettangolo",
       "circle": "Cerchio",
-      "osm": "Clic su piazza o edificio"
+      "osm": "Evidenzia edificio o area"
     },
     "zoneHints": {
       "polygon": "Clicca per aggiungere vertici, clicca sul primo punto per chiudere",
       "freehand": "Clicca, muovi il mouse per disegnare, clicca per chiudere",
       "rectangle": "Clicca su un angolo, poi sull'angolo opposto",
       "circle": "Clicca sul centro, poi per fissare il raggio",
-      "osm": "Clicca su una piazza, un edificio o un parco"
+      "osm": "Passa sopra un edificio, una piazza o un parco e clicca per evidenziarlo"
     },
     "routeModes": {
       "snapped": "Su strada",
@@ -156,23 +166,8 @@
     "labelColor": "Colore testo",
     "labelSize": "Dimensione",
     "osm": {
-      "loading": "Cerco le aree in questo punto…",
-      "choose": "Scegli l'area da evidenziare",
-      "empty": "Nessuna piazza, edificio o parco trovato in questo punto.",
-      "error": "Il servizio OpenStreetMap non risponde. Riprova tra poco.",
-      "useFootprint": "Usa la sagoma dalla mappa",
-      "kinds": {
-        "building": "Edificio",
-        "square": "Piazza / area pedonale",
-        "park": "Parco o giardino",
-        "leisure": "Area sportiva o ricreativa",
-        "amenity": "Servizio",
-        "attraction": "Luogo di interesse",
-        "landuse": "Area urbana",
-        "district": "Quartiere / zona",
-        "natural": "Area naturale",
-        "other": "Area"
-      }
+      "empty": "Niente da evidenziare qui: clicca su un edificio, una piazza o un parco.",
+      "zoomIn": "Avvicinati (zoom) per poter selezionare i singoli edifici."
     }
   },
   "routes": {
@@ -259,5 +254,38 @@
     "notes": "Note",
     "generated": "Generato il {date}",
     "page": "Pagina {n} di {total}"
+  },
+  "about": {
+    "title": "Info e termini",
+    "useTitle": "Uso previsto",
+    "use": "Strumento personale per preparare mappe di eventi senza scopo di lucro. Non è un servizio pubblico e non va usato per scopi commerciali.",
+    "dataTitle": "I tuoi dati",
+    "data": "I progetti restano solo in questo browser (nessun server li conserva). Esporta il file JSON per non perderli o per condividerli.",
+    "servicesTitle": "Servizi esterni e crediti",
+    "services": "La mappa usa servizi pubblici gratuiti, ciascuno con i propri termini:",
+    "credits": {
+      "osm": {
+        "name": "© OpenStreetMap contributors",
+        "note": "Dati cartografici, licenza ODbL."
+      },
+      "openfreemap": {
+        "name": "OpenFreeMap / OpenMapTiles",
+        "note": "Mappe di base vettoriali."
+      },
+      "satellite": {
+        "name": "Esri World Imagery",
+        "note": "Immagini satellitari, usate secondo i termini di Esri."
+      },
+      "routing": {
+        "name": "FOSSGIS OSRM",
+        "note": "Calcolo dei percorsi lungo le strade."
+      },
+      "search": {
+        "name": "Photon (komoot) e Nominatim",
+        "note": "Ricerca dei luoghi."
+      }
+    },
+    "noWarranty": "Questi servizi possono essere lenti o non disponibili: l'app è fornita così com'è, senza garanzie.",
+    "close": "Chiudi"
   }
 }

@@ -42,6 +42,7 @@ import { OsmZonePicker } from '@/features/zones';
 import { useEditorUi } from '@/stores/editor-ui';
 import { useProjectStore } from '@/stores/project';
 import { DrawingBridge } from './drawing-bridge';
+import { AboutButton } from './about-dialog';
 import { FileMenu } from './file-menu';
 import { ElementLayers } from './element-layers';
 import { SidePanel } from './side-panel';
@@ -93,6 +94,7 @@ export function Editor() {
               <SearchBox />
             </Box>
             <LocaleSwitcher />
+            <AboutButton />
             {compact && (
               <Tooltip title={t('panel.toggle')}>
                 <IconButton

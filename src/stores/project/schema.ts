@@ -53,7 +53,16 @@ export const PoiVisibilitySchema = z
       >,
   );
 
-export const BASEMAPS = ['liberty', 'positron', 'bright'] as const;
+/** A single map POI the user chose to hide (OpenMapTiles feature id + what to show in lists). */
+export const HiddenPoiSchema = z.object({
+  id: z.number(),
+  name: z.string().max(300).optional(),
+  kind: z.string().max(100),
+  lngLat: LngLatSchema,
+});
+export type HiddenPoi = z.infer<typeof HiddenPoiSchema>;
+
+export const BASEMAPS = ['liberty', 'positron', 'bright', 'satellite'] as const;
 export const BasemapSchema = z.enum(BASEMAPS);
 export type Basemap = z.infer<typeof BasemapSchema>;
 
@@ -159,7 +168,10 @@ export const ProjectSchema = z.object({
   view: ViewSchema,
   basemap: BasemapSchema,
   dimBasemap: z.boolean().default(false),
+  /** Show place/street labels over satellite imagery. */
+  satelliteLabels: z.boolean().default(true),
   poi: PoiVisibilitySchema,
+  hiddenPois: z.array(HiddenPoiSchema).default([]),
   elements: z.array(ElementSchema),
 });
 

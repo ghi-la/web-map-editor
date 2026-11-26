@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { PanelSection } from '@/components/panel-section';
 import { LayersPanel } from '@/features/layers-panel';
 import { BasemapSwitcher } from '@/features/map';
-import { PoiToggles } from '@/features/poi';
+import { PoiList, PoiToggles } from '@/features/poi';
 import { useEditorUi } from '@/stores/editor-ui';
 import { PropertiesPanel } from './properties-panel';
 
@@ -46,6 +46,9 @@ export function SidePanel() {
             </PanelSection>
             <PanelSection title={t('poi.title')}>
               <PoiToggles />
+            </PanelSection>
+            <PanelSection title={t('poi.inView')}>
+              <PoiList />
             </PanelSection>
           </>
         )}

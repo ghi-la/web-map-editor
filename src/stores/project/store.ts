@@ -5,7 +5,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { temporal } from 'zundo';
 import { createEmptyProject } from './defaults';
 import { migrate } from './migrate';
-import type { MapElement, PoiCategory, Project, View, Basemap } from './schema';
+import type { Basemap, HiddenPoi, MapElement, PoiCategory, Project, View } from './schema';
 import { createId } from '@/utils/id';
 
 /** Project without the camera: the part that undo/redo tracks. */
@@ -26,7 +26,10 @@ export interface ProjectState {
   ) => void;
   setBasemap: (basemap: Basemap) => void;
   setDimBasemap: (dim: boolean) => void;
+  setSatelliteLabels: (show: boolean) => void;
   setPoi: (category: PoiCategory, visible: boolean) => void;
+  /** Hide (or show again) individual POIs. */
+  setPoisHidden: (pois: HiddenPoi[], hidden: boolean) => void;
 
   addElement: (element: MapElement, index?: number) => void;
   updateElement: <T extends MapElement>(id: string, patch: ElementPatch<T>) => void;
@@ -149,8 +152,16 @@ export const useProjectStore = create<ProjectState>()(
           setMeta: (meta) => editDoc((d) => ({ ...d, ...meta })),
           setBasemap: (basemap) => editDoc((d) => ({ ...d, basemap })),
           setDimBasemap: (dimBasemap) => editDoc((d) => ({ ...d, dimBasemap })),
+          setSatelliteLabels: (satelliteLabels) => editDoc((d) => ({ ...d, satelliteLabels })),
           setPoi: (category, visible) =>
             editDoc((d) => ({ ...d, poi: { ...d.poi, [category]: visible } })),
+
+          setPoisHidden: (pois, hidden) =>
+            editDoc((d) => {
+              const ids = new Set(pois.map((p) => p.id));
+              const rest = d.hiddenPois.filter((p) => !ids.has(p.id));
+              return { ...d, hiddenPois: hidden ? [...rest, ...pois] : rest };
+            }),
 
           addElement: (element, index) =>
             editElements((els) => {

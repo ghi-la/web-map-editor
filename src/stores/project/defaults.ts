@@ -77,7 +77,9 @@ export function createEmptyProject(overrides: Partial<Project> = {}): Project {
     view: DEFAULT_VIEW,
     basemap: 'liberty',
     dimBasemap: false,
+    satelliteLabels: true,
     poi: { ...DEFAULT_POI },
+    hiddenPois: [],
     elements: [],
     ...overrides,
   };

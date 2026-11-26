@@ -19,6 +19,8 @@ export default defineConfig({
     command: `pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/it`,
     reuseExistingServer: !process.env.CI,
+    // Exposes window.__evMap so tests can find map features (e.g. a building to click).
+    env: { NEXT_PUBLIC_E2E: '1' },
     timeout: 240_000,
   },
 });

@@ -211,6 +211,11 @@ export const POI_CATEGORY_DEFS: Record<PoiCategory, PoiCategoryDef> = {
   },
 };
 
+/** Base-style layers toggled by POI categories (street and place names). */
+export const POI_STYLE_LAYER_IDS: ReadonlySet<string> = new Set(
+  Object.values(POI_CATEGORY_DEFS).flatMap((d) => (d.kind === 'style' ? d.layerIds : [])),
+);
+
 /** Ids of all layers (custom or built-in) controlled by a category. */
 export function poiLayerIds(category: PoiCategory): string[] {
   const def = POI_CATEGORY_DEFS[category];

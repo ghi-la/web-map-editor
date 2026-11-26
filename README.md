@@ -28,15 +28,16 @@ Requisiti: Node 24, pnpm 12.
 
 ## Configurazione (variabili d'ambiente)
 
-| Variabile                       | Default                                       | Note                                                                              |
-| ------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ROUTING_PROVIDER`              | `osrm`                                        | `osrm` = FOSSGIS (senza chiave), `ors` = OpenRouteService                         |
-| `ORS_API_KEY`                   | —                                             | Obbligatoria se `ROUTING_PROVIDER=ors`. Resta solo sul server                     |
-| `OSRM_BASE_URL`                 | `https://routing.openstreetmap.de`            | Istanza OSRM con `routed-{foot,bike,car}`                                         |
-| `OVERPASS_URLS`                 | overpass-api.de, maps.mail.ru, private.coffee | Elenco separato da virgole, provato in ordine                                     |
-| `PHOTON_URL` / `NOMINATIM_URL`  | servizi pubblici                              | Ricerca luoghi (Photon, con fallback Nominatim)                                   |
-| `UPSTREAM_USER_AGENT`           | `EventMapEditor/0.1`                          | Identifica l'app verso i servizi OSM: mettete un URL o contatto del vostro deploy |
-| `NEXT_PUBLIC_BASEMAP_STYLE_URL` | `https://tiles.openfreemap.org/styles/{name}` | Stili `liberty`, `positron`, `bright`                                             |
+| Variabile                                                       | Default                                       | Note                                                                                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ROUTING_PROVIDER`                                              | `osrm`                                        | `osrm` = FOSSGIS (senza chiave), `ors` = OpenRouteService                                                                                             |
+| `ORS_API_KEY`                                                   | —                                             | Obbligatoria se `ROUTING_PROVIDER=ors`. Resta solo sul server                                                                                         |
+| `OSRM_BASE_URL`                                                 | `https://routing.openstreetmap.de`            | Istanza OSRM con `routed-{foot,bike,car}`                                                                                                             |
+| `PHOTON_URL` / `NOMINATIM_URL`                                  | servizi pubblici                              | Ricerca luoghi (Photon, con fallback Nominatim)                                                                                                       |
+| `UPSTREAM_USER_AGENT`                                           | `EventMapEditor/0.1`                          | Identifica l'app verso i servizi OSM: mettete un URL o contatto del vostro deploy                                                                     |
+| `NEXT_PUBLIC_SATELLITE`                                         | `on`                                          | `off` nasconde la mappa satellitare                                                                                                                   |
+| `NEXT_PUBLIC_SATELLITE_TILES_URL` / `_ATTRIBUTION` / `_MAXZOOM` | Esri World Imagery                            | Tile raster `{z}/{x}/{y}` e crediti. Esri senza chiave va bene per uso personale; per un uso pubblico verificate i termini o usate un altro fornitore |
+| `NEXT_PUBLIC_BASEMAP_STYLE_URL`                                 | `https://tiles.openfreemap.org/styles/{name}` | Stili `liberty`, `positron`, `bright`                                                                                                                 |
 
 Le variabili sono validate con Zod (`src/config/env.server.ts`, `src/config/env.client.ts`).
 
@@ -66,6 +67,8 @@ Scelte principali:
 - **Lo store è l'unica fonte di verità.** Terra Draw serve solo durante creazione e modifica; gli elementi sono disegnati da layer MapLibre generati dallo store, uno per elemento, impilati secondo l'ordine dell'array (z-order).
 - **Undo/redo** (zundo) traccia solo il documento, non la camera; le modifiche ravvicinate (slider, trascinamenti) diventano un solo passo.
 - **Percorsi su strada**: ogni tratta tra due tappe è calcolata separatamente e salvata nel JSON; si ricalcolano solo le tratte toccate. Se il routing fallisce la tratta resta una linea retta tratteggiata con "Riprova".
+- **Edifici e aree**: lo strumento "Evidenzia edificio o area" usa solo le tile vettoriali della mappa (nessun servizio esterno); i pezzi di un edificio tagliati ai bordi delle tile vengono uniti.
+- **POI**: oltre alle categorie, ogni punto può essere nascosto singolarmente (elenco "Punti in quest'area"); gli id nascosti sono salvati nel progetto.
 - **Export immagine**: il canvas WebGL è copiato nel frame di render a 1×/2×/3×; post-it, legenda, titolo e attribuzione sono ridisegnati in Canvas 2D. PDF con jsPDF (caricato su richiesta).
 
 ## Deploy (Vercel)
@@ -74,4 +77,4 @@ Il progetto funziona su Vercel senza configurazione: impostate le variabili d'am
 
 ## Servizi esterni e attribuzione
 
-Dati © OpenStreetMap contributors (ODbL), mappe OpenFreeMap / OpenMapTiles, routing FOSSGIS OSRM, ricerca Photon/Nominatim, aree Overpass API. I servizi pubblici non hanno SLA: in caso di errore l'app mostra un messaggio e, dove possibile, un'alternativa (sagoma dell'edificio dalle tile, tratta in linea retta).
+Dati © OpenStreetMap contributors (ODbL), mappe OpenFreeMap / OpenMapTiles, routing FOSSGIS OSRM, ricerca Photon/Nominatim, immagini satellitari Esri World Imagery. I servizi pubblici non hanno SLA: in caso di errore l'app mostra un messaggio e, dove possibile, un'alternativa (tratta in linea retta).

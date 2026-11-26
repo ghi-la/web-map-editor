@@ -13,6 +13,8 @@ import { configureMaplibre } from '@/lib/maplibre';
 import { useProjectStore } from '@/stores/project';
 import { useBasemapStyle } from '../hooks/use-basemap-style';
 import { BasemapVeil } from './basemap-veil';
+import { SatelliteLabelsSync } from './satellite-labels-sync';
+import { POI_STYLE_LAYER_IDS } from '@/config/poi-categories';
 
 export const MAIN_MAP_ID = 'main';
 
@@ -74,8 +76,8 @@ export function MapCanvas({ children, ...rest }: MapCanvasProps) {
       mapStyle={style.data}
       onMoveEnd={onMoveEnd}
       onLoad={(e) => {
-        // Debug/E2E handle, never in production builds.
-        if (process.env.NODE_ENV !== 'production') {
+        // Debug/E2E handle: dev server, or builds made for E2E (NEXT_PUBLIC_E2E=1) only.
+        if (process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_E2E === '1') {
           (window as unknown as { __evMap?: unknown }).__evMap = e.target;
         }
       }}
@@ -86,6 +88,7 @@ export function MapCanvas({ children, ...rest }: MapCanvasProps) {
       <NavigationControl position="bottom-right" visualizePitch />
       <ScaleControl position="bottom-left" />
       <BasemapVeil />
+      <SatelliteLabelsSync managed={POI_STYLE_LAYER_IDS} />
       {children}
     </Map>
   );

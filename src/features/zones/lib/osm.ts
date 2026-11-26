@@ -1,62 +1,23 @@
 import type { Map as MlMap, PointLike } from 'maplibre-gl';
-import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
 import type { MultiPolygon, Polygon } from 'geojson';
+import { area } from '@turf/area';
+import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
+import { featureCollection, polygon } from '@turf/helpers';
+import { union } from '@turf/union';
+import { OMT_SOURCE } from '@/config/poi-categories';
 
-export const OSM_KIND_KEYS = [
-  'building',
-  'square',
-  'park',
-  'leisure',
-  'amenity',
-  'attraction',
-  'landuse',
-  'district',
-  'natural',
-  'other',
-] as const;
-export type OsmKindKey = (typeof OSM_KIND_KEYS)[number];
+/** Vector-tile layers whose polygons can be highlighted, in order of preference. */
+const AREA_LAYERS = ['building', 'transportation', 'park', 'landcover', 'landuse'] as const;
+/** Below this zoom OpenMapTiles merges buildings into blobs: not usable as footprints. */
+export const MIN_BUILDING_ZOOM = 15;
 
-/** Map a "key=value" tag to a translatable category. */
-export function kindKey(kind: string): OsmKindKey {
-  const [key, value] = kind.split('=');
-  if (key === 'building') return 'building';
-  if (
-    (key === 'place' && value === 'square') ||
-    key === 'area:highway' ||
-    (key === 'highway' && value === 'pedestrian')
-  )
-    return 'square';
-  if (key === 'leisure') return value === 'park' || value === 'garden' ? 'park' : 'leisure';
-  if (key === 'amenity') return 'amenity';
-  if (key === 'tourism' || key === 'historic' || key === 'man_made') return 'attraction';
-  if (key === 'landuse') return 'landuse';
-  if (key === 'place') return 'district';
-  if (key === 'natural') return 'natural';
-  return 'other';
-}
-
-export function formatArea(m2: number, locale = 'it'): string {
-  const nf = (n: number, d = 0) => n.toLocaleString(locale, { maximumFractionDigits: d });
-  if (m2 < 10_000) return `${nf(m2)} m²`;
-  if (m2 < 1_000_000) return `${nf(m2 / 10_000, 1)} ha`;
-  return `${nf(m2 / 1_000_000, 2)} km²`;
-}
-
-/**
- * Building footprint under the pointer, straight from the vector tiles. Instant but possibly
- * clipped at tile borders: used as a preview and as a fallback when Overpass is unavailable.
- */
-export function tileFootprintAt(map: MlMap, point: PointLike): Polygon | MultiPolygon | null {
-  // Below z15 OpenMapTiles merges buildings into large blobs: not a usable footprint.
-  if (map.getZoom() < 15) return null;
-  const { lng, lat } = map.unproject(point);
-  for (const f of map.queryRenderedFeatures(point)) {
-    if (f.sourceLayer !== 'building') continue;
-    const part = partContaining(f.geometry, [lng, lat]);
-    if (part) return part;
-  }
-  return null;
-}
+export type AreaHit = {
+  sourceLayer: string;
+  id: string | number | undefined;
+  name?: string;
+  /** The (tile-clipped) part under the pointer: instant preview. */
+  part: Polygon;
+};
 
 /** The polygon (or polygon part) that contains the point. */
 export function partContaining(geometry: GeoJSON.Geometry, pt: [number, number]): Polygon | null {
@@ -67,4 +28,59 @@ export function partContaining(geometry: GeoJSON.Geometry, pt: [number, number])
         ? geometry.coordinates.map((coordinates) => ({ type: 'Polygon', coordinates }))
         : [];
   return polys.find((p) => booleanPointInPolygon(pt, p)) ?? null;
+}
+
+/** Best area under the pointer: a building if any, otherwise the smallest square/park/area. */
+export function areaAt(map: MlMap, point: PointLike): AreaHit | null {
+  const { lng, lat } = map.unproject(point);
+  const hits: (AreaHit & { rank: number; size: number })[] = [];
+  for (const f of map.queryRenderedFeatures(point)) {
+    if (f.source !== OMT_SOURCE || !f.sourceLayer) continue;
+    const rank = AREA_LAYERS.indexOf(f.sourceLayer as (typeof AREA_LAYERS)[number]);
+    if (rank < 0) continue;
+    if (f.sourceLayer === 'building' && map.getZoom() < MIN_BUILDING_ZOOM) continue;
+    const part = partContaining(f.geometry, [lng, lat]);
+    if (!part) continue;
+    const name = typeof f.properties?.name === 'string' ? f.properties.name : undefined;
+    hits.push({
+      sourceLayer: f.sourceLayer,
+      id: f.id,
+      name,
+      part,
+      rank: rank === 0 ? 0 : 1,
+      size: area(part),
+    });
+  }
+  hits.sort((a, b) => a.rank - b.rank || a.size - b.size);
+  const best = hits[0];
+  return best
+    ? { sourceLayer: best.sourceLayer, id: best.id, name: best.name, part: best.part }
+    : null;
+}
+
+/**
+ * Full geometry of the feature: tiles clip polygons at their borders, so join every loaded
+ * piece of the same feature. Falls back to the visible part.
+ */
+export function fullGeometry(map: MlMap, hit: AreaHit): Polygon | MultiPolygon {
+  if (hit.id === undefined) return hit.part;
+  const pieces = map
+    .querySourceFeatures(OMT_SOURCE, {
+      sourceLayer: hit.sourceLayer,
+      filter: ['==', ['id'], hit.id],
+    })
+    .flatMap((f) =>
+      f.geometry.type === 'Polygon'
+        ? [f.geometry.coordinates]
+        : f.geometry.type === 'MultiPolygon'
+          ? f.geometry.coordinates
+          : [],
+    );
+  if (pieces.length <= 1) return hit.part;
+  try {
+    const merged = union(featureCollection(pieces.map((c) => polygon(c))));
+    return merged?.geometry ?? hit.part;
+  } catch {
+    return hit.part;
+  }
 }

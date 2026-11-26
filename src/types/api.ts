@@ -27,29 +27,6 @@ export type GeocodeResult = z.infer<typeof GeocodeResultSchema>;
 export const GeocodeResponseSchema = z.object({ results: z.array(GeocodeResultSchema) });
 export type GeocodeResponse = z.infer<typeof GeocodeResponseSchema>;
 
-const GeoPolygon = z.object({
-  type: z.literal('Polygon'),
-  coordinates: z.array(z.array(z.array(z.number()))),
-});
-const GeoMultiPolygon = z.object({
-  type: z.literal('MultiPolygon'),
-  coordinates: z.array(z.array(z.array(z.array(z.number())))),
-});
-
-export const OsmCandidateSchema = z.object({
-  osmType: z.enum(['way', 'relation']),
-  osmId: z.number().int(),
-  name: z.string().optional(),
-  /** Main descriptive tag, e.g. "building=yes", "place=square". */
-  kind: z.string(),
-  areaM2: z.number(),
-  tags: z.record(z.string(), z.string()),
-  geometry: z.union([GeoPolygon, GeoMultiPolygon]),
-});
-export type OsmCandidate = z.infer<typeof OsmCandidateSchema>;
-export const OsmCandidatesResponseSchema = z.object({ candidates: z.array(OsmCandidateSchema) });
-export type OsmCandidatesResponse = z.infer<typeof OsmCandidatesResponseSchema>;
-
 const GeoLineString = z.object({
   type: z.literal('LineString'),
   coordinates: z.array(z.array(z.number())).min(2),

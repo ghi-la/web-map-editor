@@ -1,5 +1,5 @@
 import type { jsPDF as JsPDF } from 'jspdf';
-import { ATTRIBUTION_TEXT } from '@/config/basemaps';
+import { attributionFor } from '@/config/basemaps';
 import type { Project } from '@/stores/project';
 import { legendItems, routeInfos, visibleNotes, type Labels } from './export-data';
 
@@ -183,7 +183,7 @@ export async function buildPdf(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(120);
-    doc.text(`${ATTRIBUTION_TEXT} · ${generated}`, MARGIN, H - MARGIN + 2, {
+    doc.text(`${attributionFor(project.basemap)} · ${generated}`, MARGIN, H - MARGIN + 2, {
       maxWidth: contentW - 30,
     });
     doc.text(o.text.page(i, total), W - MARGIN, H - MARGIN + 2, {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { StyleSpecification } from 'maplibre-gl';
-import { buildEditorStyle, VEIL_LAYER } from './build-style';
+import {
+  BASE_LABEL_META,
+  buildEditorStyle,
+  SATELLITE_LAYER,
+  SATELLITE_SOURCE,
+  VEIL_LAYER,
+} from './build-style';
 
 const base: StyleSpecification = {
   version: 8,
@@ -58,6 +64,22 @@ describe('buildEditorStyle', () => {
       JSON.stringify((s.layers.find((l) => l.id === 'label_city') as { layout: object }).layout);
     expect(tf(buildEditorStyle(labelled, 'it'))).toContain('name:it');
     expect(tf(buildEditorStyle(labelled, 'en'))).toContain('name_en');
+  });
+
+  it('builds a satellite style: imagery below, only labels on top', () => {
+    const sat = buildEditorStyle(base, 'it', {
+      tiles: 'https://t/{z}/{x}/{y}',
+      attribution: '© Sat',
+      maxzoom: 19,
+    });
+    const ids = sat.layers.map((l) => l.id);
+    expect(ids.slice(0, 2)).toEqual(['background', SATELLITE_LAYER]);
+    expect(ids).not.toContain('road');
+    expect(ids.indexOf(VEIL_LAYER)).toBeGreaterThan(ids.indexOf(SATELLITE_LAYER));
+    const label = sat.layers.find((l) => l.id === 'highway-name-minor')!;
+    expect((label.metadata as Record<string, unknown>)[BASE_LABEL_META]).toBe(true);
+    expect(sat.sources[SATELLITE_SOURCE]).toMatchObject({ type: 'raster', attribution: '© Sat' });
+    expect(ids).toContain('ev-poi-food');
   });
 
   it('does not mutate the base style', () => {

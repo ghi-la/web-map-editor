@@ -16,16 +16,19 @@ export function useMapStyleEffect(apply: (map: MlMap) => void, deps: unknown[]) 
   useEffect(() => {
     const map = current?.getMap();
     if (!map) return;
+    // isStyleLoaded() also waits for every tile (slow with raster imagery): instead apply as soon
+    // as the style exists, and again on each style change. Setters are idempotent.
     const run = () => {
-      if (map.isStyleLoaded()) applyLatest(map);
+      try {
+        if (map.getStyle()) applyLatest(map);
+      } catch {
+        /* style not parsed yet: styledata will call us again */
+      }
     };
     run();
-    // `style.load` fires after setStyle; `idle` catches the first load if we were too early.
-    map.on('style.load', run);
-    map.once('idle', run);
+    map.on('styledata', run);
     return () => {
-      map.off('style.load', run);
-      map.off('idle', run);
+      map.off('styledata', run);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, ...deps]);

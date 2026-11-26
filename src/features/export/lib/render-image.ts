@@ -1,5 +1,5 @@
 import type { Map as MlMap } from 'maplibre-gl';
-import { ATTRIBUTION_TEXT } from '@/config/basemaps';
+import { attributionFor } from '@/config/basemaps';
 import type { Project } from '@/stores/project';
 import {
   captureMapCanvas,
@@ -70,7 +70,7 @@ export async function renderMapImage(
     );
   }
   ctx.restore();
-  drawAttribution(ctx, ATTRIBUTION_TEXT, k, font);
+  drawAttribution(ctx, attributionFor(project.basemap), k, font);
   return out;
 }
 

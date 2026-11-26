@@ -9,12 +9,14 @@
     "basemaps": {
       "liberty": "Colorful",
       "positron": "Light",
-      "bright": "Bright"
+      "bright": "Bright",
+      "satellite": "Satellite"
     },
     "dimBasemap": "Dim basemap",
     "loading": "Loading map…",
     "styleError": "Could not load the map style.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "satelliteLabels": "Names and points of interest on the photo"
   },
   "poi": {
     "title": "Points of interest",
@@ -28,6 +30,14 @@
       "streetNames": "Street and square names",
       "placeNames": "Neighbourhood names",
       "housenumbers": "House numbers"
+    },
+    "inView": "Points in this area",
+    "list": {
+      "label": "Points of interest in the visible area",
+      "summary": "{count, plural, =0 {No points visible in this area} one {# point in this area} other {# points in this area}}{hidden, plural, =0 {} one {, # hidden} other {, # hidden}}. Click to show or hide them.",
+      "showAll": "Show all",
+      "hideAll": "Hide all",
+      "restoreAll": "Show all hidden points again ({count})"
     }
   },
   "search": {
@@ -101,14 +111,14 @@
       "freehand": "Freehand",
       "rectangle": "Rectangle",
       "circle": "Circle",
-      "osm": "Click a square or building"
+      "osm": "Highlight building or area"
     },
     "zoneHints": {
       "polygon": "Click to add vertices, click the first point to close",
       "freehand": "Click, move the mouse to draw, click to close",
       "rectangle": "Click a corner, then the opposite corner",
       "circle": "Click the center, then click to set the radius",
-      "osm": "Click a square, a building or a park"
+      "osm": "Hover a building, a square or a park and click to highlight it"
     },
     "routeModes": {
       "snapped": "Follow streets",
@@ -156,23 +166,8 @@
     "labelColor": "Text color",
     "labelSize": "Size",
     "osm": {
-      "loading": "Looking for areas at this point…",
-      "choose": "Choose the area to highlight",
-      "empty": "No square, building or park found at this point.",
-      "error": "The OpenStreetMap service is not responding. Try again shortly.",
-      "useFootprint": "Use the footprint from the map",
-      "kinds": {
-        "building": "Building",
-        "square": "Square / pedestrian area",
-        "park": "Park or garden",
-        "leisure": "Sports or leisure area",
-        "amenity": "Facility",
-        "attraction": "Point of interest",
-        "landuse": "Urban area",
-        "district": "District",
-        "natural": "Natural area",
-        "other": "Area"
-      }
+      "empty": "Nothing to highlight here: click a building, a square or a park.",
+      "zoomIn": "Zoom in to select individual buildings."
     }
   },
   "routes": {
@@ -259,5 +254,38 @@
     "notes": "Notes",
     "generated": "Generated on {date}",
     "page": "Page {n} of {total}"
+  },
+  "about": {
+    "title": "Info & terms",
+    "useTitle": "Intended use",
+    "use": "A personal tool to prepare maps for non-profit events. It is not a public service and must not be used for commercial purposes.",
+    "dataTitle": "Your data",
+    "data": "Projects stay in this browser only (no server stores them). Export the JSON file to keep them safe or share them.",
+    "servicesTitle": "External services and credits",
+    "services": "The map relies on free public services, each with its own terms:",
+    "credits": {
+      "osm": {
+        "name": "© OpenStreetMap contributors",
+        "note": "Map data, ODbL licence."
+      },
+      "openfreemap": {
+        "name": "OpenFreeMap / OpenMapTiles",
+        "note": "Vector basemaps."
+      },
+      "satellite": {
+        "name": "Esri World Imagery",
+        "note": "Satellite imagery, used under Esri's terms."
+      },
+      "routing": {
+        "name": "FOSSGIS OSRM",
+        "note": "Street routing."
+      },
+      "search": {
+        "name": "Photon (komoot) and Nominatim",
+        "note": "Place search."
+      }
+    },
+    "noWarranty": "These services may be slow or unavailable: the app is provided as is, without warranty.",
+    "close": "Close"
   }
 }
