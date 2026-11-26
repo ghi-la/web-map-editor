@@ -47,7 +47,9 @@
     }
   },
   "common": {
-    "hex": "Esadecimale"
+    "hex": "Esadecimale",
+    "undo": "Annulla",
+    "redo": "Ripeti"
   },
   "panel": {
     "properties": "Proprietà",
@@ -100,7 +102,13 @@
     "lock": "Blocca",
     "unlock": "Sblocca",
     "duplicate": "Duplica",
-    "delete": "Elimina"
+    "delete": "Elimina",
+    "empty": "Nessun elemento. Usa gli strumenti a sinistra per disegnare zone, percorsi e post-it.",
+    "listLabel": "Elementi della mappa (dall'alto verso il basso)",
+    "renameHint": "Doppio clic per rinominare",
+    "moveUp": "Porta sopra",
+    "moveDown": "Porta sotto",
+    "zoomTo": "Inquadra"
   },
   "zones": {
     "fill": "Riempimento",

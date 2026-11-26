@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { MapProvider } from '@vis.gl/react-maplibre';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { MapImages } from '@/components/map-images';
+import { UndoRedoButtons } from '@/components/undo-redo-buttons';
 import { ToolBar, ToolHint } from '@/features/drawing';
 import { MapCanvas } from '@/features/map';
 import { NoteMarkers, NoteTool } from '@/features/notes';
@@ -60,6 +61,7 @@ export function Editor() {
               sx={{ borderColor: 'rgba(255,255,255,0.3)' }}
             />
             <ProjectTitle />
+            <UndoRedoButtons />
             <Box sx={{ flex: 1 }} />
             <Box sx={{ bgcolor: 'background.paper', borderRadius: 1 }}>
               <SearchBox />

@@ -47,7 +47,9 @@
     }
   },
   "common": {
-    "hex": "Hex"
+    "hex": "Hex",
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "panel": {
     "properties": "Properties",
@@ -100,7 +102,13 @@
     "lock": "Lock",
     "unlock": "Unlock",
     "duplicate": "Duplicate",
-    "delete": "Delete"
+    "delete": "Delete",
+    "empty": "No elements yet. Use the tools on the left to draw zones, routes and notes.",
+    "listLabel": "Map elements (top to bottom)",
+    "renameHint": "Double-click to rename",
+    "moveUp": "Bring forward",
+    "moveDown": "Send backward",
+    "zoomTo": "Zoom to"
   },
   "zones": {
     "fill": "Fill",
