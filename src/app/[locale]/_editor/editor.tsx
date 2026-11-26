@@ -1,6 +1,18 @@
 'use client';
 
-import { AppBar, Box, Divider, Drawer, Toolbar, Typography } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  Divider,
+  Drawer,
+  IconButton,
+  Toolbar,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
+import TuneIcon from '@mui/icons-material/Tune';
 import MapIcon from '@mui/icons-material/Map';
 import { useTranslations } from 'next-intl';
 import { MapProvider } from '@vis.gl/react-maplibre';
@@ -40,6 +52,11 @@ const PANEL_WIDTH = 320;
 
 export function Editor() {
   const t = useTranslations();
+  const theme = useTheme();
+  // Tablets in portrait and phones: the panel becomes an overlay drawer.
+  const compact = useMediaQuery(theme.breakpoints.down('md'));
+  const panelOpen = useEditorUi((s) => s.rightPanelOpen);
+  const setPanelOpen = useEditorUi((s) => s.setRightPanelOpen);
   const interactions = useMapInteractions();
   const basemap = useProjectStore((s) => s.doc.basemap);
   const osmPicking = useEditorUi((s) => s.tool.kind === 'zone' && s.tool.mode === 'osm');
@@ -76,10 +93,21 @@ export function Editor() {
               <SearchBox />
             </Box>
             <LocaleSwitcher />
+            {compact && (
+              <Tooltip title={t('panel.toggle')}>
+                <IconButton
+                  color="inherit"
+                  onClick={() => setPanelOpen(!panelOpen)}
+                  aria-label={t('panel.toggle')}
+                >
+                  <TuneIcon />
+                </IconButton>
+              </Tooltip>
+            )}
           </Toolbar>
         </AppBar>
         <StorageBanner />
-        <Box sx={{ flex: 1, display: 'flex', minHeight: 0 }}>
+        <Box sx={{ flex: 1, display: 'flex', minHeight: 0, position: 'relative' }}>
           <Box component="main" sx={{ flex: 1, position: 'relative', minWidth: 0 }}>
             <ToolBar />
             <ToolHint />
@@ -102,16 +130,36 @@ export function Editor() {
               </MapCanvas>
             </FileDropZone>
           </Box>
-          <Drawer
-            variant="permanent"
-            anchor="right"
-            sx={{
-              width: PANEL_WIDTH,
-              '& .MuiDrawer-paper': { width: PANEL_WIDTH, position: 'relative' },
-            }}
-          >
-            <SidePanel />
-          </Drawer>
+          {compact ? (
+            // Non-modal overlay: the map stays usable next to it.
+            <Drawer
+              variant="persistent"
+              anchor="right"
+              open={panelOpen}
+              sx={{
+                '& .MuiDrawer-paper': {
+                  width: PANEL_WIDTH,
+                  maxWidth: '85vw',
+                  position: 'absolute',
+                  height: '100%',
+                  boxShadow: 4,
+                },
+              }}
+            >
+              <SidePanel />
+            </Drawer>
+          ) : (
+            <Drawer
+              variant="permanent"
+              anchor="right"
+              sx={{
+                width: PANEL_WIDTH,
+                '& .MuiDrawer-paper': { width: PANEL_WIDTH, position: 'relative' },
+              }}
+            >
+              <SidePanel />
+            </Drawer>
+          )}
         </Box>
         <PersistStatus />
         <ProjectDialogs />

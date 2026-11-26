@@ -41,6 +41,25 @@ describe('buildEditorStyle', () => {
     expect(layer && 'layout' in layer && layer.layout?.visibility).toBe('none');
   });
 
+  it('localizes place labels for non-English locales', () => {
+    const labelled: StyleSpecification = {
+      ...base,
+      layers: [
+        {
+          id: 'label_city',
+          type: 'symbol',
+          source: 'openmaptiles',
+          'source-layer': 'place',
+          layout: { 'text-field': ['coalesce', ['get', 'name_en'], ['get', 'name']] },
+        },
+      ],
+    };
+    const tf = (s: StyleSpecification) =>
+      JSON.stringify((s.layers.find((l) => l.id === 'label_city') as { layout: object }).layout);
+    expect(tf(buildEditorStyle(labelled, 'it'))).toContain('name:it');
+    expect(tf(buildEditorStyle(labelled, 'en'))).toContain('name_en');
+  });
+
   it('does not mutate the base style', () => {
     expect(base.layers.map((l) => l.id)).toContain('poi_r1');
   });

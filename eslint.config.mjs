@@ -76,5 +76,6 @@ export default defineConfig([
     'playwright-report/**',
     'test-results/**',
     'public/vendor/**',
+    'e2e/.tmp/**',
   ]),
 ]);

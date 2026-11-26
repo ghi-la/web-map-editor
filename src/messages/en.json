@@ -86,7 +86,8 @@
   "panel": {
     "properties": "Properties",
     "map": "Map",
-    "layers": "Elements"
+    "layers": "Elements",
+    "toggle": "Elements and properties panel"
   },
   "tools": {
     "label": "Tools",

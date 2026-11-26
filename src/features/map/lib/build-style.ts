@@ -12,8 +12,10 @@ export const VEIL_OPACITY = 0.55;
  * - insert our per-category POI layers (hidden; visibility is applied at runtime)
  * - insert a white "veil" below the labels used to dim the basemap
  */
-export function buildEditorStyle(base: StyleSpecification): StyleSpecification {
-  const layers = base.layers.filter((l) => !BUILTIN_POI_LAYER_IDS.includes(l.id));
+export function buildEditorStyle(base: StyleSpecification, locale = 'en'): StyleSpecification {
+  const layers = base.layers
+    .filter((l) => !BUILTIN_POI_LAYER_IDS.includes(l.id))
+    .map((l) => localizeLayer(l, locale));
 
   const firstSymbol = layers.findIndex((l) => l.type === 'symbol');
   const veilIndex = firstSymbol < 0 ? layers.length : firstSymbol;
@@ -62,5 +64,27 @@ export function buildEditorStyle(base: StyleSpecification): StyleSpecification {
       },
     },
     layers,
+  };
+}
+
+/**
+ * OpenFreeMap styles label places with name_en (falling back to the local name). For other
+ * languages use name:<locale>, which also falls back to the local name ("Roma", not "Rome").
+ */
+function localizeExpr(value: unknown, locale: string): unknown {
+  if (!Array.isArray(value)) return value;
+  if (value.length === 2 && value[0] === 'get' && value[1] === 'name_en')
+    return ['get', `name:${locale}`];
+  return value.map((v) => localizeExpr(v, locale));
+}
+
+export function localizeLayer(layer: LayerSpecification, locale: string): LayerSpecification {
+  if (locale === 'en' || layer.type !== 'symbol' || !layer.layout?.['text-field']) return layer;
+  return {
+    ...layer,
+    layout: {
+      ...layer.layout,
+      'text-field': localizeExpr(layer.layout['text-field'], locale) as never,
+    },
   };
 }

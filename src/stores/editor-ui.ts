@@ -30,7 +30,7 @@ export const useEditorUi = create<EditorUiState>()((set) => ({
   tool: { kind: 'select' },
   selectedId: null,
   editingId: null,
-  rightPanelOpen: true,
+  rightPanelOpen: false,
   lastDrawFinishedAt: 0,
   markDrawFinished: () => set({ lastDrawFinishedAt: Date.now() }),
   setTool: (tool) => set({ tool, editingId: null }),

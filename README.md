@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Event Map Editor
 
-## Getting Started
+Web app per creare mappe di eventi: zone evidenziate, percorsi con frecce (anche lungo le strade), post-it collegati, export in immagine/PDF. Nessun login né database: il progetto è salvato nel browser (localStorage) e si condivide esportando il file `.eventmap.json`.
 
-First, run the development server:
+Il piano di progetto originale è in [piano-event-map-editor.md](piano-event-map-editor.md).
+
+## Avvio
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env.local   # opzionale: i default funzionano senza chiavi
+pnpm dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requisiti: Node 24, pnpm 12.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Script
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando                                  | Cosa fa                                                  |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `pnpm dev` / `pnpm build` / `pnpm start` | Sviluppo, build e server di produzione                   |
+| `pnpm typecheck`                         | Genera i tipi delle route Next e lancia `tsc`            |
+| `pnpm lint` / `pnpm format`              | ESLint (con regole di architettura) e Prettier           |
+| `pnpm test`                              | Test unitari (Vitest + Testing Library + MSW)            |
+| `pnpm test:e2e`                          | Test end-to-end (Playwright: fa build e avvia il server) |
 
-## Learn More
+`predev`/`prebuild` copiano il web worker di MapLibre in `public/vendor/` (MapLibre 6 lo distribuisce come modulo separato).
 
-To learn more about Next.js, take a look at the following resources:
+## Configurazione (variabili d'ambiente)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variabile                       | Default                                       | Note                                                                              |
+| ------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `ROUTING_PROVIDER`              | `osrm`                                        | `osrm` = FOSSGIS (senza chiave), `ors` = OpenRouteService                         |
+| `ORS_API_KEY`                   | —                                             | Obbligatoria se `ROUTING_PROVIDER=ors`. Resta solo sul server                     |
+| `OSRM_BASE_URL`                 | `https://routing.openstreetmap.de`            | Istanza OSRM con `routed-{foot,bike,car}`                                         |
+| `OVERPASS_URLS`                 | overpass-api.de, maps.mail.ru, private.coffee | Elenco separato da virgole, provato in ordine                                     |
+| `PHOTON_URL` / `NOMINATIM_URL`  | servizi pubblici                              | Ricerca luoghi (Photon, con fallback Nominatim)                                   |
+| `UPSTREAM_USER_AGENT`           | `EventMapEditor/0.1`                          | Identifica l'app verso i servizi OSM: mettete un URL o contatto del vostro deploy |
+| `NEXT_PUBLIC_BASEMAP_STYLE_URL` | `https://tiles.openfreemap.org/styles/{name}` | Stili `liberty`, `positron`, `bright`                                             |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Le variabili sono validate con Zod (`src/config/env.server.ts`, `src/config/env.client.ts`).
 
-## Deploy on Vercel
+## Architettura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Struttura in stile [bulletproof-react](https://github.com/alan2207/bulletproof-react) adattata all'App Router:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/[locale]/        routing, layout, composizione dell'editor (_editor/)
+  app/api/             proxy server-side: geocode, overpass, route/[provider]/[profile](/nearest)
+  components/ hooks/ lib/ utils/ types/ config/   codice condiviso
+  stores/project/      schema Zod del progetto, migrazioni, store Zustand (undo/redo + autosave)
+  stores/editor-ui.ts  strumento attivo, selezione (stato non persistito)
+  features/            map, poi, search, drawing, zones, routes, notes, layers-panel, project, export
+  messages/            it.json (default), en.json
+```
+
+Regole (imposte da ESLint):
+
+- le feature non si importano tra loro; si compongono in `src/app`;
+- il codice condiviso non dipende da feature o app;
+- ogni feature si importa solo dal suo `index.ts`.
+
+Scelte principali:
+
+- **Lo store è l'unica fonte di verità.** Terra Draw serve solo durante creazione e modifica; gli elementi sono disegnati da layer MapLibre generati dallo store, uno per elemento, impilati secondo l'ordine dell'array (z-order).
+- **Undo/redo** (zundo) traccia solo il documento, non la camera; le modifiche ravvicinate (slider, trascinamenti) diventano un solo passo.
+- **Percorsi su strada**: ogni tratta tra due tappe è calcolata separatamente e salvata nel JSON; si ricalcolano solo le tratte toccate. Se il routing fallisce la tratta resta una linea retta tratteggiata con "Riprova".
+- **Export immagine**: il canvas WebGL è copiato nel frame di render a 1×/2×/3×; post-it, legenda, titolo e attribuzione sono ridisegnati in Canvas 2D. PDF con jsPDF (caricato su richiesta).
+
+## Deploy (Vercel)
+
+Il progetto funziona su Vercel senza configurazione: impostate le variabili d'ambiente desiderate (in particolare `UPSTREAM_USER_AGENT`). I route handler usano cache HTTP (`s-maxage`) e un rate limit "morbido" in memoria.
+
+## Servizi esterni e attribuzione
+
+Dati © OpenStreetMap contributors (ODbL), mappe OpenFreeMap / OpenMapTiles, routing FOSSGIS OSRM, ricerca Photon/Nominatim, aree Overpass API. I servizi pubblici non hanno SLA: in caso di errore l'app mostra un messaggio e, dove possibile, un'alternativa (sagoma dell'edificio dalle tile, tratta in linea retta).
