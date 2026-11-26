@@ -1,0 +1,45 @@
+{
+  "app": {
+    "title": "Event Map Editor",
+    "description": "Create event maps with zones, routes and notes",
+    "language": "Language"
+  },
+  "map": {
+    "basemap": "Basemap",
+    "basemaps": { "liberty": "Colorful", "positron": "Light", "bright": "Bright" },
+    "dimBasemap": "Dim basemap",
+    "loading": "Loading map…",
+    "styleError": "Could not load the map style.",
+    "retry": "Retry"
+  },
+  "poi": {
+    "title": "Points of interest",
+    "categories": {
+      "museums": "Museums and culture",
+      "attractions": "Monuments and attractions",
+      "food": "Restaurants and bars",
+      "shops": "Shops",
+      "transport": "Transport",
+      "services": "Services (WC, pharmacies, parking)",
+      "streetNames": "Street and square names",
+      "placeNames": "Neighbourhood names",
+      "housenumbers": "House numbers"
+    }
+  },
+  "search": {
+    "placeholder": "Search a place…",
+    "typeMore": "Type at least 3 characters",
+    "noResults": "No results",
+    "loading": "Searching…",
+    "error": "Search unavailable, try again"
+  },
+  "project": {
+    "untitled": "Untitled project",
+    "name": "Project name",
+    "storage": {
+      "warning": "Your work is saved only in this browser. Export the JSON to keep it safe or to share it.",
+      "quota": "Browser storage is full: latest changes are not saved. Export the JSON.",
+      "unavailable": "Autosave is unavailable in this browser (private mode?). Export the JSON."
+    }
+  }
+}

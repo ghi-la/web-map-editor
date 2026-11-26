@@ -1,0 +1,45 @@
+{
+  "app": {
+    "title": "Event Map Editor",
+    "description": "Crea mappe di eventi con zone, percorsi e note",
+    "language": "Lingua"
+  },
+  "map": {
+    "basemap": "Mappa di base",
+    "basemaps": { "liberty": "Colorata", "positron": "Chiara", "bright": "Vivace" },
+    "dimBasemap": "Attenua mappa di base",
+    "loading": "Caricamento mappa…",
+    "styleError": "Impossibile caricare lo stile della mappa.",
+    "retry": "Riprova"
+  },
+  "poi": {
+    "title": "Punti di interesse",
+    "categories": {
+      "museums": "Musei e cultura",
+      "attractions": "Monumenti e attrazioni",
+      "food": "Ristoranti e bar",
+      "shops": "Negozi",
+      "transport": "Trasporti",
+      "services": "Servizi (WC, farmacie, parcheggi)",
+      "streetNames": "Nomi di vie e piazze",
+      "placeNames": "Nomi di quartieri",
+      "housenumbers": "Numeri civici"
+    }
+  },
+  "search": {
+    "placeholder": "Cerca un luogo…",
+    "typeMore": "Scrivi almeno 3 caratteri",
+    "noResults": "Nessun risultato",
+    "loading": "Ricerca…",
+    "error": "Ricerca non disponibile, riprova"
+  },
+  "project": {
+    "untitled": "Progetto senza titolo",
+    "name": "Nome del progetto",
+    "storage": {
+      "warning": "Il lavoro è salvato solo in questo browser. Esporta il JSON per non perderlo o per condividerlo.",
+      "quota": "Spazio di salvataggio del browser esaurito: le ultime modifiche non sono salvate. Esporta il JSON.",
+      "unavailable": "Salvataggio automatico non disponibile in questo browser (navigazione privata?). Esporta il JSON."
+    }
+  }
+}
