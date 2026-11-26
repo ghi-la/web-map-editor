@@ -151,6 +151,19 @@
       "foot": "Walking",
       "bike": "Cycling",
       "car": "Driving"
+    },
+    "profile": "Mode",
+    "computing": "Computing route…",
+    "retry": "Retry",
+    "failed": "{count, plural, one {One leg could not be routed} other {# legs could not be routed}}: shown as a dashed straight line.",
+    "waypoints": {
+      "title": "{count, plural, one {# stop} other {# stops}}",
+      "editHint": "Drag stops on the map, drag the line to add one, double-click a stop to remove it.",
+      "start": "Start",
+      "end": "Finish",
+      "via": "Stop {n}",
+      "remove": "Remove stop",
+      "hint": "drag to move, double-click to remove"
     }
   }
 }

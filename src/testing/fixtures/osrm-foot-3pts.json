@@ -1,0 +1,293 @@
+{
+  "code": "Ok",
+  "routes": [
+    {
+      "legs": [
+        {
+          "steps": [
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.185964, 45.46426],
+                  [9.186419, 45.464024]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 3.69,
+              "duration": 35.4,
+              "distance": 44.2
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.186419, 45.464024],
+                  [9.186431, 45.464035],
+                  [9.186451, 45.464051],
+                  [9.186469, 45.464067],
+                  [9.186503, 45.464096],
+                  [9.186537, 45.464107],
+                  [9.186713, 45.464246],
+                  [9.186732, 45.464263],
+                  [9.186761, 45.464285],
+                  [9.186775, 45.464296],
+                  [9.187024, 45.464491],
+                  [9.18703, 45.464505],
+                  [9.187039, 45.464512],
+                  [9.187071, 45.464533],
+                  [9.187092, 45.464547],
+                  [9.187116, 45.464563],
+                  [9.187129, 45.464571],
+                  [9.187144, 45.464581],
+                  [9.187166, 45.464595],
+                  [9.187173, 45.4646],
+                  [9.18718, 45.464606],
+                  [9.1873, 45.464702],
+                  [9.187347, 45.464761],
+                  [9.18742, 45.464853],
+                  [9.187424, 45.464899],
+                  [9.187509, 45.465001],
+                  [9.187531, 45.465031],
+                  [9.187566, 45.465077]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 12.48,
+              "duration": 119.6,
+              "distance": 149.6
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.187566, 45.465077],
+                  [9.18763, 45.465054]
+                ],
+                "type": "LineString"
+              },
+              "name": "Via Mercanti",
+              "mode": "walking",
+              "weight": 0.47,
+              "duration": 4.5,
+              "distance": 5.6
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.18763, 45.465054],
+                  [9.18767, 45.465109]
+                ],
+                "type": "LineString"
+              },
+              "name": "Passaggio Santa Margherita",
+              "mode": "walking",
+              "weight": 0.57,
+              "duration": 5.5,
+              "distance": 6.9
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.18767, 45.465109],
+                  [9.187673, 45.465108],
+                  [9.187985, 45.464982]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 2.36,
+              "duration": 22.7,
+              "distance": 28.4
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.187985, 45.464982],
+                  [9.187985, 45.464982]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 0,
+              "duration": 0,
+              "distance": 0
+            }
+          ],
+          "weight": 19.57,
+          "summary": "Passaggio Scuole Palatine, Piazza dei Mercanti",
+          "duration": 187.7,
+          "distance": 234.7
+        },
+        {
+          "steps": [
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.187985, 45.464982],
+                  [9.187673, 45.465108],
+                  [9.18767, 45.465109]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 2.36,
+              "duration": 22.7,
+              "distance": 28.4
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.18767, 45.465109],
+                  [9.187679, 45.465121],
+                  [9.187767, 45.465238],
+                  [9.187786, 45.465261],
+                  [9.187794, 45.465274]
+                ],
+                "type": "LineString"
+              },
+              "name": "Via Santa Margherita",
+              "mode": "walking",
+              "weight": 1.77,
+              "duration": 16.7,
+              "distance": 20.8
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.187794, 45.465274],
+                  [9.187862, 45.465239],
+                  [9.187878, 45.46523]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 0.68,
+              "duration": 6.6,
+              "distance": 8.2
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.187878, 45.46523],
+                  [9.187872, 45.465251],
+                  [9.187874, 45.465262],
+                  [9.188168, 45.465571],
+                  [9.188331, 45.465573],
+                  [9.188474, 45.465571],
+                  [9.188473, 45.465557],
+                  [9.188516, 45.465557],
+                  [9.188545, 45.465557],
+                  [9.188609, 45.465557],
+                  [9.188622, 45.465557],
+                  [9.188622, 45.465565],
+                  [9.188627, 45.465569],
+                  [9.188638, 45.465578],
+                  [9.188919, 45.465576],
+                  [9.189105, 45.465575],
+                  [9.189104, 45.465583],
+                  [9.18912, 45.465584],
+                  [9.18914, 45.465587],
+                  [9.189155, 45.465597],
+                  [9.189162, 45.46561],
+                  [9.189212, 45.465609],
+                  [9.189216, 45.465609],
+                  [9.189255, 45.465609],
+                  [9.1893, 45.465609],
+                  [9.189318, 45.465609],
+                  [9.189337, 45.465609],
+                  [9.189778, 45.465611],
+                  [9.189815, 45.465611],
+                  [9.189863, 45.465611],
+                  [9.190027, 45.465611]
+                ],
+                "type": "LineString"
+              },
+              "name": "",
+              "mode": "walking",
+              "weight": 16.29,
+              "duration": 156.7,
+              "distance": 195.9
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.190027, 45.465611],
+                  [9.190027, 45.465721],
+                  [9.190027, 45.46577],
+                  [9.190026, 45.465781],
+                  [9.190027, 45.466]
+                ],
+                "type": "LineString"
+              },
+              "name": "Galleria Vittorio Emanuele Secondo",
+              "mode": "walking",
+              "weight": 3.59,
+              "duration": 34.6,
+              "distance": 43.2
+            },
+            {
+              "driving_side": "right",
+              "geometry": {
+                "coordinates": [
+                  [9.190027, 45.466],
+                  [9.190027, 45.466]
+                ],
+                "type": "LineString"
+              },
+              "name": "Galleria Vittorio Emanuele Secondo",
+              "mode": "walking",
+              "weight": 0,
+              "duration": 0,
+              "distance": 0
+            }
+          ],
+          "weight": 24.69,
+          "summary": "Passaggio Santa Margherita, Galleria Vittorio Emanuele Secondo",
+          "duration": 237.3,
+          "distance": 296.5
+        }
+      ],
+      "weight_name": "routability",
+      "weight": 44.26,
+      "duration": 425,
+      "distance": 531.2
+    }
+  ],
+  "waypoints": [
+    {
+      "hint": "tKcakUcEO5d6AQAAcQEAAAAAAAAAAAAAl-w1QgTOMEIAAAAAAAAAAGsBAABiAQAAAAAAAAAAAAB4AAAArCqMAMS6tQJsKowAiLq1AgAA7wcAAAAA",
+      "location": [9.185964, 45.46426],
+      "name": "",
+      "distance": 8.3373688
+    },
+    {
+      "hint": "uWY5lCFEPJfqAAAAWAEAAAIAAAAOAAAAdwnhQYD1JEIB54Q-aAXeP-EAAABKAQAAAgAAAA4AAAB4AAAAkTKMAJa9tQKgMowAqL21AgIAfwcAAAAA",
+      "location": [9.187985, 45.464982],
+      "name": "",
+      "distance": 2.319014191
+    },
+    {
+      "hint": "hsd6gIfHeoDKAAAAMAAAAJ0AAADEAQAAW7jCQdlhtUD9K5dBfhBZQsIAAAAuAAAAmAAAALIBAAB4AAAAizqMAJDBtQJwOowAkMG1AgYADwAAAAAA",
+      "location": [9.190027, 45.466],
+      "name": "Galleria Vittorio Emanuele Secondo",
+      "distance": 2.111201416
+    }
+  ]
+}

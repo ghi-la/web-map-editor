@@ -12,16 +12,32 @@ import { isLightColor } from '@/utils/color';
 type Props = { route: Route; beforeId: string; selected: boolean; hidden: boolean };
 
 const isLine = ['==', ['geometry-type'], 'LineString'] as never;
+const isOkLine = [
+  'all',
+  ['==', ['geometry-type'], 'LineString'],
+  ['!', ['get', 'failed']],
+] as never;
+const isFailedLine = ['==', ['get', 'failed'], true] as never;
 const isEnd = ['==', ['get', 'role'], 'end'] as never;
 
 export const RouteLayers = memo(function RouteLayers({ route, beforeId, selected, hidden }: Props) {
-  const { id, style, geometry } = route;
+  const { id, style, geometry, legs, failedLegs } = route;
   const data = useMemo<FeatureCollection>(() => {
     const last = geometry.coordinates[geometry.coordinates.length - 1];
+    // Snapped routes are drawn leg by leg so that failed legs can be styled differently.
+    const failed = new Set(failedLegs ?? []);
+    const lines =
+      legs && legs.length
+        ? legs.map((leg, i) => ({ geometry: leg, failed: failed.has(i) }))
+        : [{ geometry, failed: false }];
     return {
       type: 'FeatureCollection',
       features: [
-        { type: 'Feature', properties: { elementId: id }, geometry },
+        ...lines.map((l) => ({
+          type: 'Feature' as const,
+          properties: { elementId: id, failed: l.failed },
+          geometry: l.geometry,
+        })),
         {
           type: 'Feature',
           properties: { elementId: id, role: 'end', bearing: endBearing(geometry) },
@@ -29,7 +45,7 @@ export const RouteLayers = memo(function RouteLayers({ route, beforeId, selected
         },
       ],
     };
-  }, [id, geometry]);
+  }, [id, geometry, legs, failedLegs]);
 
   const visibility = route.visible ? 'visible' : 'none';
   const k = hidden ? 0 : 1;
@@ -66,13 +82,26 @@ export const RouteLayers = memo(function RouteLayers({ route, beforeId, selected
         id={elementLayerId(id, 'line')}
         type="line"
         beforeId={beforeId}
-        filter={isLine}
+        filter={isOkLine}
         layout={{ visibility, 'line-join': 'round', 'line-cap': style.dash ? 'butt' : 'round' }}
         paint={{
           'line-color': style.color,
           'line-width': w,
           'line-opacity': style.opacity * k,
           ...(style.dash ? { 'line-dasharray': [2, 1.5] } : {}),
+        }}
+      />
+      <Layer
+        id={elementLayerId(id, 'failed')}
+        type="line"
+        beforeId={beforeId}
+        filter={isFailedLine}
+        layout={{ visibility }}
+        paint={{
+          'line-color': '#ef6c00',
+          'line-width': Math.max(3, w - 1),
+          'line-opacity': k,
+          'line-dasharray': [1, 1.5],
         }}
       />
       <Layer

@@ -11,7 +11,7 @@ export const ANCHOR_TOP_SOURCE = 'ev-anchor-top';
 
 const PARTS: Record<MapElement['type'], readonly string[]> = {
   zone: ['fill', 'halo', 'line', 'label'],
-  route: ['casing', 'halo', 'line', 'arrows', 'arrow-end'],
+  route: ['casing', 'halo', 'line', 'failed', 'arrows', 'arrow-end'],
   note: ['connector', 'connector-head'],
 };
 
@@ -47,7 +47,7 @@ export function hitLayerIds(el: Pick<MapElement, 'id' | 'type'>): string[] {
 /** Extract the element id from a rendered feature's layer id. */
 export function elementIdFromLayerId(layerId: string): string | null {
   const m =
-    /^el-(.+)-(fill|halo|line|label|casing|arrows|arrow-end|connector|connector-head)$/.exec(
+    /^el-(.+)-(fill|halo|line|label|casing|failed|arrows|arrow-end|connector|connector-head)$/.exec(
       layerId,
     );
   return m ? m[1] : null;

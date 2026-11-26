@@ -5,6 +5,11 @@ import { PROFILE_SPEED_KMH } from '@/config/routing';
 import { DEFAULT_ROUTE_STYLE, type Route, type RouteProfile } from '@/stores/project';
 import { createId } from '@/utils/id';
 
+/** Strong, distinguishable colors for routes (they must stand out on the basemap). */
+const ROUTE_COLORS = ['#d32f2f', '#1976d2', '#388e3c', '#7b1fa2', '#f57c00', '#c2185b'];
+export const nextRouteColor = (existingRoutes: number) =>
+  ROUTE_COLORS[existingRoutes % ROUTE_COLORS.length];
+
 export function createRoute(params: {
   mode: Route['mode'];
   geometry: LineString;

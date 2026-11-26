@@ -151,6 +151,19 @@
       "foot": "A piedi",
       "bike": "In bici",
       "car": "In auto"
+    },
+    "profile": "Mezzo",
+    "computing": "Calcolo del percorso…",
+    "retry": "Riprova",
+    "failed": "{count, plural, one {Una tratta non è stata calcolata} other {# tratte non sono state calcolate}}: è mostrata come linea retta tratteggiata.",
+    "waypoints": {
+      "title": "{count, plural, one {# tappa} other {# tappe}}",
+      "editHint": "Trascina le tappe sulla mappa, trascina la linea per aggiungerne una, doppio clic su una tappa per eliminarla.",
+      "start": "Partenza",
+      "end": "Arrivo",
+      "via": "Tappa {n}",
+      "remove": "Elimina tappa",
+      "hint": "trascina per spostare, doppio clic per eliminare"
     }
   }
 }

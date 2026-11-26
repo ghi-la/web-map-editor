@@ -8,7 +8,13 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { ToolBar, ToolHint } from '@/features/drawing';
 import { MapCanvas } from '@/features/map';
 import { PoiLayersSync } from '@/features/poi';
-import { RouteImages } from '@/features/routes';
+import {
+  RouteImages,
+  RoutingSync,
+  SelectedRouteWaypoints,
+  SnappedRouteTool,
+  nextRouteColor,
+} from '@/features/routes';
 import { PersistStatus, ProjectTitle, StorageBanner } from '@/features/project';
 import { SearchBox } from '@/features/search';
 import { OsmZonePicker } from '@/features/zones';
@@ -27,6 +33,10 @@ export function Editor() {
   const interactions = useMapInteractions();
   const basemap = useProjectStore((s) => s.doc.basemap);
   const osmPicking = useEditorUi((s) => s.tool.kind === 'zone' && s.tool.mode === 'osm');
+  const snappedDrawing = useEditorUi((s) => s.tool.kind === 'route' && s.tool.mode === 'snapped');
+  const routeCount = useProjectStore(
+    (s) => s.doc.elements.filter((e) => e.type === 'route').length,
+  );
   useShortcuts();
 
   return (
@@ -67,6 +77,12 @@ export function Editor() {
               {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
               <DrawingBridge key={basemap} />
               <OsmZonePicker active={osmPicking} />
+              <SnappedRouteTool
+                active={snappedDrawing}
+                color={nextRouteColor(routeCount)}
+                profile="foot"
+              />
+              <SelectedRouteWaypoints />
             </MapCanvas>
           </Box>
           <Drawer
@@ -81,6 +97,7 @@ export function Editor() {
           </Drawer>
         </Box>
         <PersistStatus />
+        <RoutingSync />
       </Box>
     </MapProvider>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { Box, Button, FormControlLabel, Stack, Switch, Typography } from '@mui/material';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { useLocale, useTranslations } from 'next-intl';
@@ -8,6 +7,7 @@ import { ColorField } from '@/components/color-field';
 import { LabeledSlider } from '@/components/labeled-slider';
 import { ROUTE_PROFILES } from '@/config/routing';
 import { useProjectStore, type Route } from '@/stores/project';
+import { RoutingControls, reverseSnappedRoute } from './routing-controls';
 import {
   estimateMinutes,
   formatDistance,
@@ -16,15 +16,7 @@ import {
   routeLengthKm,
 } from '../lib/route-ops';
 
-type Props = {
-  route: Route;
-  /** Extra controls for snapped routes (profile, waypoints), injected by the routing UI. */
-  routingSlot?: ReactNode;
-  /** Override for reversing (snapped car routes need recomputation). */
-  onReverse?: () => void;
-};
-
-export function RouteProperties({ route, routingSlot, onReverse }: Props) {
+export function RouteProperties({ route }: { route: Route }) {
   const t = useTranslations('routes');
   const locale = useLocale();
   const update = useProjectStore((s) => s.updateElement);
@@ -55,12 +47,16 @@ export function RouteProperties({ route, routingSlot, onReverse }: Props) {
 
       <Box sx={{ opacity: disabled ? 0.6 : 1, pointerEvents: disabled ? 'none' : 'auto' }}>
         <Stack spacing={1.5}>
-          {routingSlot}
+          {route.mode === 'snapped' && <RoutingControls route={route} />}
           <Button
             variant="outlined"
             size="small"
             startIcon={<SwapHorizIcon />}
-            onClick={() => (onReverse ? onReverse() : update<Route>(route.id, reverseRoute))}
+            onClick={() =>
+              route.mode === 'snapped'
+                ? reverseSnappedRoute(route)
+                : update<Route>(route.id, reverseRoute)
+            }
           >
             {t('reverse')}
           </Button>
