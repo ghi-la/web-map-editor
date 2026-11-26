@@ -45,3 +45,28 @@ export function setPaintIfChanged(map: MlMap, layerId: string, prop: string, val
     map.setPaintProperty(layerId, prop as never, value as never);
   }
 }
+
+/** Run `cb` once the current style is fully loaded (now, or after a style switch). */
+export function whenStyleReady(map: MlMap, cb: () => void): () => void {
+  if (map.isStyleLoaded()) {
+    cb();
+    return () => {};
+  }
+  let done = false;
+  const check = () => {
+    if (done || !map.isStyleLoaded()) return;
+    done = true;
+    off();
+    cb();
+  };
+  const off = () => {
+    map.off('styledata', check);
+    map.off('idle', check);
+  };
+  map.on('styledata', check);
+  map.on('idle', check);
+  return () => {
+    done = true;
+    off();
+  };
+}

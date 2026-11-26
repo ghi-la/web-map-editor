@@ -5,11 +5,12 @@ import MapIcon from '@mui/icons-material/Map';
 import { useTranslations } from 'next-intl';
 import { MapProvider } from '@vis.gl/react-maplibre';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { MapImages } from '@/components/map-images';
 import { ToolBar, ToolHint } from '@/features/drawing';
 import { MapCanvas } from '@/features/map';
+import { NoteMarkers, NoteTool } from '@/features/notes';
 import { PoiLayersSync } from '@/features/poi';
 import {
-  RouteImages,
   RoutingSync,
   SelectedRouteWaypoints,
   SnappedRouteTool,
@@ -33,6 +34,7 @@ export function Editor() {
   const interactions = useMapInteractions();
   const basemap = useProjectStore((s) => s.doc.basemap);
   const osmPicking = useEditorUi((s) => s.tool.kind === 'zone' && s.tool.mode === 'osm');
+  const noting = useEditorUi((s) => s.tool.kind === 'note');
   const snappedDrawing = useEditorUi((s) => s.tool.kind === 'route' && s.tool.mode === 'snapped');
   const routeCount = useProjectStore(
     (s) => s.doc.elements.filter((e) => e.type === 'route').length,
@@ -72,7 +74,7 @@ export function Editor() {
             <ToolHint />
             <MapCanvas {...interactions}>
               <PoiLayersSync />
-              <RouteImages />
+              <MapImages />
               <ElementLayers />
               {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
               <DrawingBridge key={basemap} />
@@ -83,6 +85,8 @@ export function Editor() {
                 profile="foot"
               />
               <SelectedRouteWaypoints />
+              <NoteTool active={noting} />
+              <NoteMarkers />
             </MapCanvas>
           </Box>
           <Drawer

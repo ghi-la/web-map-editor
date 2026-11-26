@@ -1,5 +1,4 @@
 export { RouteLayers } from './components/route-layers';
-export { RouteImages } from './components/route-images';
 export { RouteProperties } from './components/route-properties';
 export { RoutingSync } from './components/routing-sync';
 export { SnappedRouteTool } from './components/snapped-route-tool';

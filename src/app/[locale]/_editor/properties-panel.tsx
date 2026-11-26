@@ -8,6 +8,7 @@ import LockOpenIcon from '@mui/icons-material/LockOpen';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import { useTranslations } from 'next-intl';
+import { NoteProperties } from '@/features/notes';
 import { RouteProperties } from '@/features/routes';
 import { ZoneProperties } from '@/features/zones';
 import { useEditorUi } from '@/stores/editor-ui';
@@ -33,15 +34,22 @@ export function PropertiesPanel() {
   return (
     <Box sx={{ p: 2 }}>
       <Stack direction="row" spacing={0.5} sx={{ mb: 2, alignItems: 'center' }}>
-        <TextField
-          size="small"
-          label={t('name')}
-          placeholder={t(`types.${el.type}`)}
-          value={el.name ?? ''}
-          onChange={(e) => update(el.id, { name: e.target.value || undefined })}
-          sx={{ flex: 1 }}
-          slotProps={{ htmlInput: { maxLength: 200 } }}
-        />
+        {el.type === 'note' ? (
+          // A note's title is its name (edited below).
+          <Typography variant="subtitle2" sx={{ flex: 1 }}>
+            {t('types.note')}
+          </Typography>
+        ) : (
+          <TextField
+            size="small"
+            label={t('name')}
+            placeholder={t(`types.${el.type}`)}
+            value={el.name ?? ''}
+            onChange={(e) => update(el.id, { name: e.target.value || undefined })}
+            sx={{ flex: 1 }}
+            slotProps={{ htmlInput: { maxLength: 200 } }}
+          />
+        )}
         <Tooltip title={el.visible ? t('hide') : t('show')}>
           <IconButton
             size="small"
@@ -95,6 +103,7 @@ export function PropertiesPanel() {
       </Stack>
       {el.type === 'zone' && <ZoneProperties zone={el} />}
       {el.type === 'route' && <RouteProperties route={el} />}
+      {el.type === 'note' && <NoteProperties note={el} />}
     </Box>
   );
 }

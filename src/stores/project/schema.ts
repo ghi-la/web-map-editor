@@ -133,6 +133,8 @@ export const NoteSchema = ElementBase.extend({
     connectorColor: hexColor,
     width: z.number().min(80).max(600),
     scaleWithZoom: z.boolean().optional(),
+    /** Zoom at which the note has its nominal size (used when scaleWithZoom is on). */
+    refZoom: z.number().min(0).max(24).optional(),
   }),
 });
 

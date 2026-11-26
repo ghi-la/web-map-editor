@@ -5,7 +5,7 @@ import { Layer, Source } from '@vis.gl/react-maplibre';
 import type { FeatureCollection } from 'geojson';
 import { elementLayerId, elementSourceId } from '@/lib/element-layers';
 import type { Route } from '@/stores/project';
-import { ARROW_HEAD_IMAGE, ARROW_IMAGE } from '../lib/arrow-images';
+import { ARROW_HEAD_IMAGE, ARROW_IMAGE } from '@/lib/map-images';
 import { endBearing } from '../lib/route-ops';
 import { isLightColor } from '@/utils/color';
 

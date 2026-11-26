@@ -165,5 +165,23 @@
       "remove": "Elimina tappa",
       "hint": "trascina per spostare, doppio clic per eliminare"
     }
+  },
+  "notes": {
+    "untitled": "Nuovo post-it",
+    "title": "Titolo",
+    "body": "Testo",
+    "titlePlaceholder": "Titolo",
+    "bodyPlaceholder": "Scrivi qui…",
+    "connector": "Collegamento",
+    "noTarget": "Non collegato",
+    "targetPoint": "Collegato a un punto della mappa",
+    "targetElement": "Collegato a: {name}",
+    "unlink": "Scollega",
+    "style": "Aspetto",
+    "background": "Sfondo",
+    "textColor": "Testo",
+    "connectorColor": "Linea di collegamento",
+    "width": "Larghezza",
+    "scaleWithZoom": "Scala con lo zoom della mappa"
   }
 }

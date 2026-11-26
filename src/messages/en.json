@@ -165,5 +165,23 @@
       "remove": "Remove stop",
       "hint": "drag to move, double-click to remove"
     }
+  },
+  "notes": {
+    "untitled": "New note",
+    "title": "Title",
+    "body": "Text",
+    "titlePlaceholder": "Title",
+    "bodyPlaceholder": "Write here…",
+    "connector": "Connector",
+    "noTarget": "Not connected",
+    "targetPoint": "Connected to a point on the map",
+    "targetElement": "Connected to: {name}",
+    "unlink": "Disconnect",
+    "style": "Appearance",
+    "background": "Background",
+    "textColor": "Text",
+    "connectorColor": "Connector line",
+    "width": "Width",
+    "scaleWithZoom": "Scale with map zoom"
   }
 }

@@ -4,6 +4,7 @@ import { Layer, Source } from '@vis.gl/react-maplibre';
 import { ANCHOR_TOP_LAYER, ANCHOR_TOP_SOURCE, beforeIdFor } from '@/lib/element-layers';
 import { useEditorUi } from '@/stores/editor-ui';
 import { useProjectStore } from '@/stores/project';
+import { NoteLayers } from '@/features/notes';
 import { RouteLayers } from '@/features/routes';
 import { ZoneLayers } from '@/features/zones';
 
@@ -32,6 +33,8 @@ export function ElementLayers() {
           hidden={el.id === editingId}
         />,
       );
+    } else if (el.type === 'note') {
+      rendered.push(<NoteLayers key={el.id} note={el} beforeId={beforeId} />);
     } else if (el.type === 'route') {
       rendered.push(
         <RouteLayers

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useMap } from '@vis.gl/react-maplibre';
 import {
   TerraDraw,
@@ -15,6 +15,7 @@ import {
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 import type { LineString, Polygon } from 'geojson';
+import { whenStyleReady } from '@/hooks/use-map-style-effect';
 import { createId } from '@/utils/id';
 import { roundCoords } from '../lib/geometry';
 
@@ -58,6 +59,8 @@ export function TerraDrawController({
   const { current } = useMap();
   const drawRef = useRef<TerraDraw | null>(null);
   const editIdRef = useRef<string | null>(null);
+  /** Bumped when the instance is ready, so the sync effect runs after a deferred start. */
+  const [ready, setReady] = useState(0);
 
   const handleFinish = useEffectEvent((featureId: string | number, action: string) => {
     const draw = drawRef.current;
@@ -80,56 +83,62 @@ export function TerraDrawController({
   useEffect(() => {
     const map = current?.getMap();
     if (!map) return;
-    const styles = { fillColor: color, outlineColor: color, closingPointColor: color };
-    const draw = new TerraDraw({
-      adapter: new TerraDrawMapLibreGLAdapter({ map, coordinatePrecision: 7 }),
-      idStrategy: {
-        isValidId: (id) => typeof id === 'string' && id.length > 0,
-        getId: () => createId('td'),
-      },
-      modes: [
-        new TerraDrawPolygonMode({ styles: { ...styles, fillOpacity: 0.25 } as never }),
-        new TerraDrawFreehandMode({ styles: { ...styles, fillOpacity: 0.25 } as never }),
-        new TerraDrawRectangleMode({
-          styles: { fillColor: color, outlineColor: color, fillOpacity: 0.25 } as never,
-        }),
-        new TerraDrawCircleMode({
-          styles: { fillColor: color, outlineColor: color, fillOpacity: 0.25 } as never,
-        }),
-        new TerraDrawLineStringMode({
-          styles: { lineStringColor: color, lineStringWidth: 4 } as never,
-        }),
-        new TerraDrawFreehandLineStringMode({
-          styles: { lineStringColor: color, lineStringWidth: 4 } as never,
-        }),
-        new TerraDrawSelectMode({
-          flags: { polygon: EDIT_FLAGS, linestring: EDIT_FLAGS },
-          allowManualSelection: false,
-          keyEvents: { deselect: null, delete: null, rotate: null, scale: null },
-          styles: {
-            selectedPolygonColor: '#1976d2',
-            selectedPolygonFillOpacity: 0.15,
-            selectedPolygonOutlineColor: '#1976d2',
-            selectedLineStringColor: '#1976d2',
-            selectionPointColor: '#ffffff',
-            selectionPointOutlineColor: '#1976d2',
-            selectionPointWidth: 5,
-            selectionPointOutlineWidth: 2,
-            midPointColor: '#1976d2',
-            midPointOutlineColor: '#ffffff',
-          },
-        }),
-      ],
+    let draw: TerraDraw | null = null;
+    // Terra Draw adds layers on start: wait for the style (e.g. right after a basemap switch).
+    const cancel = whenStyleReady(map, () => {
+      const styles = { fillColor: color, outlineColor: color, closingPointColor: color };
+      draw = new TerraDraw({
+        adapter: new TerraDrawMapLibreGLAdapter({ map, coordinatePrecision: 7 }),
+        idStrategy: {
+          isValidId: (id) => typeof id === 'string' && id.length > 0,
+          getId: () => createId('td'),
+        },
+        modes: [
+          new TerraDrawPolygonMode({ styles: { ...styles, fillOpacity: 0.25 } as never }),
+          new TerraDrawFreehandMode({ styles: { ...styles, fillOpacity: 0.25 } as never }),
+          new TerraDrawRectangleMode({
+            styles: { fillColor: color, outlineColor: color, fillOpacity: 0.25 } as never,
+          }),
+          new TerraDrawCircleMode({
+            styles: { fillColor: color, outlineColor: color, fillOpacity: 0.25 } as never,
+          }),
+          new TerraDrawLineStringMode({
+            styles: { lineStringColor: color, lineStringWidth: 4 } as never,
+          }),
+          new TerraDrawFreehandLineStringMode({
+            styles: { lineStringColor: color, lineStringWidth: 4 } as never,
+          }),
+          new TerraDrawSelectMode({
+            flags: { polygon: EDIT_FLAGS, linestring: EDIT_FLAGS },
+            allowManualSelection: false,
+            keyEvents: { deselect: null, delete: null, rotate: null, scale: null },
+            styles: {
+              selectedPolygonColor: '#1976d2',
+              selectedPolygonFillOpacity: 0.15,
+              selectedPolygonOutlineColor: '#1976d2',
+              selectedLineStringColor: '#1976d2',
+              selectionPointColor: '#ffffff',
+              selectionPointOutlineColor: '#1976d2',
+              selectionPointWidth: 5,
+              selectionPointOutlineWidth: 2,
+              midPointColor: '#1976d2',
+              midPointOutlineColor: '#ffffff',
+            },
+          }),
+        ],
+      });
+      draw.start();
+      draw.on('finish', (id, ctx) => handleFinish(id, ctx.action));
+      draw.on('deselect', () => handleDeselect());
+      drawRef.current = draw;
+      setReady((n) => n + 1);
     });
-    draw.start();
-    draw.on('finish', (id, ctx) => handleFinish(id, ctx.action));
-    draw.on('deselect', () => handleDeselect());
-    drawRef.current = draw;
     return () => {
+      cancel();
       drawRef.current = null;
       editIdRef.current = null;
       try {
-        draw.stop();
+        draw?.stop();
       } catch {
         /* map already removed */
       }
@@ -175,7 +184,7 @@ export function TerraDrawController({
     }
     draw.setMode('static');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, editKey, current]);
+  }, [mode, editKey, current, ready]);
 
   return null;
 }

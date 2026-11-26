@@ -43,6 +43,7 @@ export function useMapInteractions() {
     const id = elementAt(e);
     ui.select(id);
     const el = id ? useProjectStore.getState().doc.elements.find((x) => x.id === id) : undefined;
+    // Zones and free routes enter vertex editing; notes are edited with a double-click.
     ui.setEditing(el && !el.locked && el.type !== 'note' ? el.id : null);
   };
 

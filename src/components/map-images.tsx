@@ -2,10 +2,10 @@
 
 import { useEffect } from 'react';
 import { useMap } from '@vis.gl/react-maplibre';
-import { registerArrowImages } from '../lib/arrow-images';
+import { registerArrowImages } from '@/lib/map-images';
 
-/** Provides the arrow icons used by route layers. Render once inside <Map>. */
-export function RouteImages() {
+/** Provides the shared icons (route arrows, connector heads). Render once inside <Map>. */
+export function MapImages() {
   const { current } = useMap();
   useEffect(() => {
     const map = current?.getMap();
