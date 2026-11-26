@@ -17,12 +17,20 @@ import {
   SnappedRouteTool,
   nextRouteColor,
 } from '@/features/routes';
-import { PersistStatus, ProjectTitle, StorageBanner } from '@/features/project';
+import { ExportDialog } from '@/features/export';
+import {
+  FileDropZone,
+  PersistStatus,
+  ProjectDialogs,
+  ProjectTitle,
+  StorageBanner,
+} from '@/features/project';
 import { SearchBox } from '@/features/search';
 import { OsmZonePicker } from '@/features/zones';
 import { useEditorUi } from '@/stores/editor-ui';
 import { useProjectStore } from '@/stores/project';
 import { DrawingBridge } from './drawing-bridge';
+import { FileMenu } from './file-menu';
 import { ElementLayers } from './element-layers';
 import { SidePanel } from './side-panel';
 import { useMapInteractions } from './use-map-interactions';
@@ -60,6 +68,7 @@ export function Editor() {
               flexItem
               sx={{ borderColor: 'rgba(255,255,255,0.3)' }}
             />
+            <FileMenu />
             <ProjectTitle />
             <UndoRedoButtons />
             <Box sx={{ flex: 1 }} />
@@ -74,22 +83,24 @@ export function Editor() {
           <Box component="main" sx={{ flex: 1, position: 'relative', minWidth: 0 }}>
             <ToolBar />
             <ToolHint />
-            <MapCanvas {...interactions}>
-              <PoiLayersSync />
-              <MapImages />
-              <ElementLayers />
-              {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
-              <DrawingBridge key={basemap} />
-              <OsmZonePicker active={osmPicking} />
-              <SnappedRouteTool
-                active={snappedDrawing}
-                color={nextRouteColor(routeCount)}
-                profile="foot"
-              />
-              <SelectedRouteWaypoints />
-              <NoteTool active={noting} />
-              <NoteMarkers />
-            </MapCanvas>
+            <FileDropZone>
+              <MapCanvas {...interactions}>
+                <PoiLayersSync />
+                <MapImages />
+                <ElementLayers />
+                {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
+                <DrawingBridge key={basemap} />
+                <OsmZonePicker active={osmPicking} />
+                <SnappedRouteTool
+                  active={snappedDrawing}
+                  color={nextRouteColor(routeCount)}
+                  profile="foot"
+                />
+                <SelectedRouteWaypoints />
+                <NoteTool active={noting} />
+                <NoteMarkers />
+              </MapCanvas>
+            </FileDropZone>
           </Box>
           <Drawer
             variant="permanent"
@@ -103,6 +114,8 @@ export function Editor() {
           </Drawer>
         </Box>
         <PersistStatus />
+        <ProjectDialogs />
+        <ExportDialog />
         <RoutingSync />
       </Box>
     </MapProvider>

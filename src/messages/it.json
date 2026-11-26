@@ -44,6 +44,38 @@
       "warning": "Il lavoro è salvato solo in questo browser. Esporta il JSON per non perderlo o per condividerlo.",
       "quota": "Spazio di salvataggio del browser esaurito: le ultime modifiche non sono salvate. Esporta il JSON.",
       "unavailable": "Salvataggio automatico non disponibile in questo browser (navigazione privata?). Esporta il JSON."
+    },
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "saveJson": "Salva JSON",
+    "eventDate": "Data dell'evento",
+    "author": "Autore",
+    "description": "Descrizione",
+    "new": {
+      "title": "Nuovo progetto",
+      "unsaved": "Il progetto attuale ha modifiche non esportate: verranno perse.",
+      "confirm": "Crea nuovo"
+    },
+    "details": {
+      "title": "Dettagli del progetto",
+      "datePlaceholder": "es. 21 giugno 2026, ore 18",
+      "save": "Salva"
+    },
+    "import": {
+      "title": "Aprire il progetto?",
+      "summary": "«{name}» con {count, plural, =0 {nessun elemento} one {# elemento} other {# elementi}}.",
+      "replace": "Sostituirà il progetto attuale.",
+      "confirm": "Apri",
+      "errorTitle": "Impossibile aprire il file",
+      "drop": "Rilascia qui il file del progetto",
+      "errors": {
+        "invalidJson": "Il file non è un JSON valido.",
+        "notAProject": "Il file non contiene un progetto.",
+        "missingVersion": "Il file non sembra un progetto di Event Map Editor.",
+        "newerVersion": "Il file è stato creato con una versione più recente dell'app.",
+        "tooLarge": "Il file è troppo grande.",
+        "invalid": "Il contenuto del progetto non è valido:"
+      }
     }
   },
   "common": {
@@ -191,5 +223,40 @@
     "connectorColor": "Linea di collegamento",
     "width": "Larghezza",
     "scaleWithZoom": "Scala con lo zoom della mappa"
+  },
+  "fileMenu": {
+    "label": "File",
+    "new": "Nuovo progetto…",
+    "open": "Apri…",
+    "openHint": "File .eventmap.json (o trascinalo sulla mappa)",
+    "saveJson": "Salva come JSON",
+    "saveJsonHint": "Per non perdere il lavoro o condividerlo",
+    "details": "Dettagli del progetto…",
+    "exportImage": "Esporta immagine…",
+    "exportPdf": "Esporta PDF…",
+    "exportGeojson": "Esporta GeoJSON"
+  },
+  "export": {
+    "imageTitle": "Esporta immagine",
+    "pdfTitle": "Esporta PDF",
+    "format": "Formato",
+    "resolution": "Risoluzione",
+    "includeTitle": "Includi titolo",
+    "includeLegend": "Includi legenda",
+    "includeNotes": "Includi i post-it",
+    "paper": "Formato carta",
+    "orientation": "Orientamento",
+    "portrait": "Verticale",
+    "landscape": "Orizzontale",
+    "viewHint": "Viene esportata l'area attualmente visibile sulla mappa.",
+    "working": "Esportazione in corso",
+    "failed": "Esportazione non riuscita. Riprova.",
+    "cancel": "Annulla",
+    "export": "Esporta",
+    "legend": "Legenda",
+    "routes": "Percorsi",
+    "notes": "Note",
+    "generated": "Generato il {date}",
+    "page": "Pagina {n} di {total}"
   }
 }
