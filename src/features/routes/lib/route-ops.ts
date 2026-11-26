@@ -52,6 +52,9 @@ export function reverseRoute(route: Route): Route {
     ...route,
     geometry: reverseLine(route.geometry),
     waypoints: route.waypoints?.slice().reverse(),
+    waypointNames: route.waypointNames
+      ? route.waypoints?.map((_, i) => route.waypointNames?.[i] ?? null).reverse()
+      : undefined,
     legs: route.legs?.slice().reverse().map(reverseLine),
     failedLegs: route.failedLegs?.map((i) => n - 1 - i).sort((a, b) => a - b),
   };

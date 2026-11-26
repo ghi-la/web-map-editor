@@ -31,10 +31,12 @@ export const MultiPolygonSchema = z.object({
 // ---- POI ----
 export const POI_CATEGORIES = [
   'museums',
+  'monuments',
   'attractions',
   'food',
   'shops',
   'transport',
+  'parking',
   'services',
   'streetNames',
   'placeNames',
@@ -42,16 +44,24 @@ export const POI_CATEGORIES = [
 ] as const;
 export const PoiCategorySchema = z.enum(POI_CATEGORIES);
 export type PoiCategory = z.infer<typeof PoiCategorySchema>;
+/**
+ * Categories split out of an older one: files saved before the split take the old category's
+ * setting, so reopening them shows the same points.
+ */
+const SPLIT_FROM: Partial<Record<PoiCategory, PoiCategory>> = {
+  monuments: 'attractions',
+  parking: 'services',
+};
 /** Missing categories (older or hand-written files) default to hidden. */
-export const PoiVisibilitySchema = z
-  .partialRecord(PoiCategorySchema, z.boolean())
-  .transform(
-    (p) =>
-      Object.fromEntries(POI_CATEGORIES.map((c) => [c, p[c] ?? false])) as Record<
-        PoiCategory,
-        boolean
-      >,
-  );
+export const PoiVisibilitySchema = z.partialRecord(PoiCategorySchema, z.boolean()).transform(
+  (p) =>
+    Object.fromEntries(
+      POI_CATEGORIES.map((c) => {
+        const parent = SPLIT_FROM[c];
+        return [c, p[c] ?? (parent ? p[parent] : undefined) ?? false];
+      }),
+    ) as Record<PoiCategory, boolean>,
+);
 
 /** A single map POI the user chose to hide (OpenMapTiles feature id + what to show in lists). */
 export const HiddenPoiSchema = z.object({
@@ -118,6 +128,11 @@ export const RouteSchema = ElementBase.extend({
   mode: z.enum(['freehand', 'polyline', 'snapped']),
   profile: RouteProfileSchema.optional(),
   waypoints: z.array(LngLatSchema).optional(),
+  /**
+   * Names chosen by the user, parallel to `waypoints`; null = automatic (nearest named place,
+   * looked up on the map when shown).
+   */
+  waypointNames: z.array(z.string().max(200).nullable()).optional(),
   legs: z.array(LineStringSchema).optional(),
   /** Indices of legs that fell back to a straight line because routing failed. */
   failedLegs: z.array(z.number().int().min(0)).optional(),

@@ -99,3 +99,43 @@ test('failed legs are drawn straight with a retry action', async ({ page }) => {
   expect(r.failedLegs).toBeUndefined();
   expect(r.legs.map((l) => l.coordinates.length)).toEqual([3, 3]);
 });
+
+test('reorder stops from the list and give them a custom name', async ({ page }) => {
+  await mockRouting(page);
+  await seedView(page, [9.1885, 45.465], 16);
+  const { at } = await openEditor(page);
+  await drawRoute(page, at);
+  await expect(page.getByText('3 tappe')).toBeVisible();
+  const [before] = (await savedElements(page)) as unknown as SavedRoute[];
+
+  // Arrow down on the first handle: the start becomes the second stop.
+  const list = page.getByRole('list', { name: 'Tappe del percorso' });
+  await list
+    .getByRole('button', { name: /^Sposta tappa/ })
+    .first()
+    .press('ArrowDown');
+  await expect
+    .poll(async () => ((await savedElements(page)) as unknown as SavedRoute[])[0].waypoints)
+    .toEqual([before.waypoints[1], before.waypoints[0], before.waypoints[2]]);
+  // Reordered legs are routed again.
+  await expect
+    .poll(async () =>
+      ((await savedElements(page)) as unknown as SavedRoute[])[0].legs.map(
+        (l) => l.coordinates.length,
+      ),
+    )
+    .toEqual([3, 3]);
+
+  // Free-text name for the second stop.
+  await list
+    .getByRole('button', { name: /^Rinomina tappa/ })
+    .nth(1)
+    .click();
+  await page.getByRole('combobox', { name: 'Nome della tappa' }).fill('Piazza del Duomo');
+  await page.keyboard.press('Enter');
+  await expect(list.getByText('Piazza del Duomo')).toBeVisible();
+  const [r] = (await savedElements(page)) as unknown as (SavedRoute & {
+    waypointNames: (string | null)[];
+  })[];
+  expect(r.waypointNames).toEqual([null, 'Piazza del Duomo', null]);
+});

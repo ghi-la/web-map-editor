@@ -1,18 +1,21 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Box,
   Button,
   Checkbox,
+  InputAdornment,
   List,
   ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Stack,
+  TextField,
   Typography,
 } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 import { useTranslations } from 'next-intl';
 import { useMap } from '@vis.gl/react-maplibre';
 import type { LngLatBounds, Map as MlMap } from 'maplibre-gl';
@@ -20,6 +23,13 @@ import { OMT_SOURCE, POI_LAYER_PREFIX } from '@/config/poi-categories';
 import { useProjectStore, type HiddenPoi } from '@/stores/project';
 
 const MAX_ROWS = 300;
+
+/** Case- and accent-insensitive form for matching ("Città" ~ "citta"). */
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 /** POIs currently drawn on the map (only placed symbols: what the user actually sees). */
 function renderedPois(map: MlMap): HiddenPoi[] {
@@ -101,8 +111,48 @@ export function PoiList({ mapId = 'main' }: { mapId?: string }) {
         Number(!a.name) - Number(!b.name) || (a.name ?? a.kind).localeCompare(b.name ?? b.kind),
     );
   }, [shown, hidden, bounds]);
+  const [query, setQuery] = useState('');
+  const q = fold(query.trim());
+  const matches = useMemo(
+    () => (q ? rows.filter((p) => fold(`${p.name ?? ''} ${kindLabel(p.kind)}`).includes(q)) : rows),
+    [rows, q],
+  );
+  const visibleRows = matches.slice(0, MAX_ROWS);
   const outside = hidden.length - rows.filter((r) => hiddenIds.has(r.id)).length;
   const label = (p: HiddenPoi) => p.name ?? kindLabel(p.kind);
+
+  // Roving focus: a single row is in the tab order, arrows move between rows.
+  const [active, setActive] = useState(0);
+  const activeIndex = Math.min(active, Math.max(visibleRows.length - 1, 0));
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const focusRow = (i: number) => {
+    const rowsEls = listRef.current?.querySelectorAll<HTMLElement>('[data-poi-row]');
+    if (!rowsEls?.length) return;
+    const next = Math.max(0, Math.min(i, rowsEls.length - 1));
+    setActive(next);
+    rowsEls[next].focus();
+    rowsEls[next].scrollIntoView({ block: 'nearest' });
+  };
+  const onListKey = (e: KeyboardEvent, i: number, p: HiddenPoi) => {
+    const keys: Record<string, () => void> = {
+      ArrowDown: () => focusRow(i + 1),
+      ArrowUp: () => (i === 0 ? searchRef.current?.focus() : focusRow(i - 1)),
+      Home: () => focusRow(0),
+      End: () => focusRow(visibleRows.length - 1),
+      PageDown: () => focusRow(i + 10),
+      PageUp: () => focusRow(i - 10),
+      // ButtonBase already toggles on Enter/Space; "z" zooms like a double-click.
+      z: () => maps[mapId]?.easeTo({ center: p.lngLat, duration: 600 }),
+    };
+    const action = keys[e.key];
+    if (!action) return;
+    e.preventDefault();
+    e.stopPropagation();
+    action();
+  };
+  // When filtering, the bulk actions apply to the matches only.
+  const bulk = q ? matches : rows;
 
   return (
     <Stack spacing={1}>
@@ -112,28 +162,69 @@ export function PoiList({ mapId = 'main' }: { mapId?: string }) {
           hidden: rows.filter((r) => hiddenIds.has(r.id)).length,
         })}
       </Typography>
+      {rows.length > 0 && (
+        <TextField
+          size="small"
+          type="search"
+          placeholder={t('search')}
+          value={query}
+          inputRef={searchRef}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown' && visibleRows.length) {
+              e.preventDefault();
+              focusRow(0);
+            } else if (e.key === 'Enter' && visibleRows.length === 1) {
+              // A single match: Enter toggles it straight from the search box.
+              e.preventDefault();
+              setHidden([visibleRows[0]], !hiddenIds.has(visibleRows[0].id));
+            } else if (e.key === 'Escape' && query) {
+              e.stopPropagation();
+              setQuery('');
+            }
+          }}
+          slotProps={{
+            htmlInput: { 'aria-label': t('search'), 'aria-controls': 'poi-list' },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      )}
       <Stack direction="row" spacing={1}>
         <Button
           size="small"
           variant="outlined"
-          disabled={!rows.length}
-          onClick={() => setHidden(rows, false)}
+          disabled={!bulk.length}
+          onClick={() => setHidden(bulk, false)}
         >
           {t('showAll')}
         </Button>
         <Button
           size="small"
           variant="outlined"
-          disabled={!rows.length}
+          disabled={!bulk.length}
           onClick={() => {
             const map = maps[mapId]?.getMap();
-            setHidden(map ? [...rows, ...allPoisIn(map, map.getBounds())] : rows, true);
+            setHidden(map && !q ? [...rows, ...allPoisIn(map, map.getBounds())] : bulk, true);
           }}
         >
           {t('hideAll')}
         </Button>
       </Stack>
-      {rows.length > 0 && (
+      {q && (
+        <Typography variant="caption" color="text.secondary" role="status">
+          {t('matches', { count: matches.length })}
+        </Typography>
+      )}
+      {visibleRows.length > 0 && (
         <Box
           sx={{
             maxHeight: 320,
@@ -143,12 +234,18 @@ export function PoiList({ mapId = 'main' }: { mapId?: string }) {
             borderRadius: 1,
           }}
         >
-          <List dense disablePadding aria-label={t('label')}>
-            {rows.slice(0, MAX_ROWS).map((p) => {
+          <List id="poi-list" ref={listRef} dense disablePadding aria-label={t('label')}>
+            {visibleRows.map((p, i) => {
               const visible = !hiddenIds.has(p.id);
               return (
                 <ListItem key={p.id} disablePadding>
                   <ListItemButton
+                    data-poi-row
+                    tabIndex={i === activeIndex ? 0 : -1}
+                    role="checkbox"
+                    aria-checked={visible}
+                    onFocus={() => setActive(i)}
+                    onKeyDown={(e) => onListKey(e, i, p)}
                     onClick={() => setHidden([p], visible)}
                     onDoubleClick={() => maps[mapId]?.easeTo({ center: p.lngLat, duration: 600 })}
                     sx={{ py: 0 }}
@@ -160,7 +257,7 @@ export function PoiList({ mapId = 'main' }: { mapId?: string }) {
                         checked={visible}
                         tabIndex={-1}
                         disableRipple
-                        slotProps={{ input: { 'aria-label': label(p) } }}
+                        slotProps={{ input: { 'aria-hidden': true } }}
                       />
                     </ListItemIcon>
                     <ListItemText

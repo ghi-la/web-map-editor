@@ -25,6 +25,7 @@ test('search flies to a place; view and POI toggles survive reload', async ({ pa
 
   await page.getByRole('tab', { name: 'Mappa' }).click();
   await page.getByRole('checkbox', { name: 'Ristoranti e bar' }).check();
+  await page.getByRole('button', { name: 'Mappa di base' }).click();
   await page.getByRole('button', { name: 'Chiara' }).click();
 
   // Wait for the flyTo + debounced autosave.
@@ -42,6 +43,7 @@ test('search flies to a place; view and POI toggles survive reload', async ({ pa
   await page.reload();
   await page.getByRole('tab', { name: 'Mappa' }).click();
   await expect(page.getByRole('checkbox', { name: 'Ristoranti e bar' })).toBeChecked();
+  await page.getByRole('button', { name: 'Mappa di base' }).click();
   await expect(page.getByRole('button', { name: 'Chiara' })).toHaveAttribute(
     'aria-pressed',
     'true',

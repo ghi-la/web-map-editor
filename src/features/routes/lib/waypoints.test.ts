@@ -10,8 +10,11 @@ import {
   moveWaypoint,
   normalizeLegs,
   removeWaypoint,
+  renameWaypoint,
+  reorderWaypoint,
   unroutedLegs,
 } from './waypoints';
+import { reverseRoute } from './route-ops';
 
 const routed = (a: LngLat, b: LngLat): LineString => ({
   type: 'LineString',
@@ -119,5 +122,53 @@ describe('waypoint editing', () => {
     const r = { ...snapped([0, 0], [1, 0], [2, 0], [3, 0]), failedLegs: [2] };
     expect(insertWaypoint(r, 0, [0.5, 0]).route.failedLegs).toEqual([3]);
     expect(removeWaypoint(r, 1)!.route.failedLegs).toEqual([1]);
+  });
+});
+
+describe('waypoint order and names', () => {
+  const A: LngLat = [0, 0];
+  const B: LngLat = [1, 0];
+  const C: LngLat = [2, 0];
+  const D: LngLat = [3, 0];
+
+  it('moves a waypoint, keeping the legs that stay consecutive', () => {
+    const r = snapped(A, B, C, D);
+    const { route, dirty } = reorderWaypoint(r, 3, 1); // A D B C
+    expect(route.waypoints).toEqual([A, D, B, C]);
+    expect(route.legs).toHaveLength(3);
+    expect(route.legs![2]).toBe(r.legs![1]); // B->C reused
+    expect(dirty).toEqual([0, 1]);
+    expect(unroutedLegs(route)).toEqual([0, 1]);
+    expect(route.geometry.coordinates[0]).toEqual(A);
+    expect(route.geometry.coordinates.at(-1)).toEqual(C);
+  });
+
+  it('remaps failed legs that are kept and ignores no-op moves', () => {
+    const r = { ...snapped(A, B, C, D), failedLegs: [2] }; // C->D failed
+    const { route } = reorderWaypoint(r, 0, 1); // B A C D
+    expect(route.failedLegs).toEqual([2]);
+    expect(reorderWaypoint(r, 1, 1).route).toBe(r);
+    expect(reorderWaypoint(r, 0, 9).route).toBe(r);
+  });
+
+  it('keeps custom names attached to their waypoint across edits', () => {
+    let r = renameWaypoint(snapped(A, B, C), 1, '  Duomo ');
+    expect(r.waypointNames).toEqual([null, 'Duomo', null]);
+    r = reorderWaypoint(r, 1, 0).route;
+    expect(r.waypointNames).toEqual(['Duomo', null, null]);
+    r = insertWaypoint(r, 0, [0.5, 0]).route;
+    expect(r.waypointNames).toEqual(['Duomo', null, null, null]);
+    r = appendWaypoint(r, D).route;
+    expect(r.waypointNames).toEqual(['Duomo', null, null, null, null]);
+    r = reverseRoute(r);
+    expect(r.waypointNames).toEqual([null, null, null, null, 'Duomo']);
+    r = removeWaypoint(r, 0)!.route;
+    expect(r.waypointNames).toEqual([null, null, null, 'Duomo']);
+  });
+
+  it('forgets the custom name when the waypoint is moved elsewhere or cleared', () => {
+    const r = renameWaypoint(snapped(A, B, C), 1, 'Duomo');
+    expect(moveWaypoint(r, 1, [1, 1]).route.waypointNames).toBeUndefined();
+    expect(renameWaypoint(r, 1, '').waypointNames).toBeUndefined();
   });
 });

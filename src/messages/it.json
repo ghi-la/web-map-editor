@@ -16,20 +16,23 @@
     "loading": "Caricamento mappa…",
     "styleError": "Impossibile caricare lo stile della mappa.",
     "retry": "Riprova",
-    "satelliteLabels": "Nomi e punti di interesse sulla foto"
+    "satelliteLabels": "Nomi e punti di interesse sulla foto",
+    "layers": "Livelli"
   },
   "poi": {
     "title": "Punti di interesse",
     "categories": {
       "museums": "Musei e cultura",
-      "attractions": "Monumenti e attrazioni",
+      "attractions": "Attrazioni e panorami",
       "food": "Ristoranti e bar",
       "shops": "Negozi",
       "transport": "Trasporti",
-      "services": "Servizi (WC, farmacie, parcheggi)",
+      "services": "Servizi (WC, farmacie, bancomat)",
       "streetNames": "Nomi di vie e piazze",
       "placeNames": "Nomi di quartieri",
-      "housenumbers": "Numeri civici"
+      "housenumbers": "Numeri civici",
+      "monuments": "Monumenti e luoghi di culto",
+      "parking": "Parcheggi"
     },
     "inView": "Punti in quest'area",
     "list": {
@@ -37,7 +40,9 @@
       "summary": "{count, plural, =0 {Nessun punto visibile in quest'area} one {# punto in quest'area} other {# punti in quest'area}}{hidden, plural, =0 {} one {, # nascosto} other {, # nascosti}}. Clicca per mostrarli o nasconderli.",
       "showAll": "Mostra tutti",
       "hideAll": "Nascondi tutti",
-      "restoreAll": "Mostra di nuovo tutti i punti nascosti ({count})"
+      "restoreAll": "Mostra di nuovo tutti i punti nascosti ({count})",
+      "search": "Cerca tra i punti",
+      "matches": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}} · ↑↓ per spostarti, Spazio per mostrare/nascondere, Z per centrare"
     }
   },
   "search": {
@@ -97,7 +102,9 @@
     "properties": "Proprietà",
     "map": "Mappa",
     "layers": "Elementi",
-    "toggle": "Pannello elementi e proprietà"
+    "toggle": "Pannello elementi e proprietà",
+    "open": "Apri pannello",
+    "close": "Chiudi pannello"
   },
   "tools": {
     "label": "Strumenti",
@@ -194,12 +201,19 @@
     "failed": "{count, plural, one {Una tratta non è stata calcolata} other {# tratte non sono state calcolate}}: è mostrata come linea retta tratteggiata.",
     "waypoints": {
       "title": "{count, plural, one {# tappa} other {# tappe}}",
-      "editHint": "Trascina le tappe sulla mappa, trascina la linea per aggiungerne una, doppio clic su una tappa per eliminarla.",
+      "editHint": "Trascina le tappe sulla mappa, trascina la linea per aggiungerne una, doppio clic su una tappa per eliminarla. Nell'elenco trascina ⋮⋮ per cambiare l'ordine.",
       "start": "Partenza",
       "end": "Arrivo",
       "via": "Tappa {n}",
       "remove": "Elimina tappa",
-      "hint": "trascina per spostare, doppio clic per eliminare"
+      "hint": "trascina per spostare, doppio clic per eliminare",
+      "listLabel": "Tappe del percorso",
+      "reorder": "Sposta tappa",
+      "reorderHint": "Trascina, oppure usa le frecce su/giù, per cambiare l'ordine",
+      "rename": "Rinomina tappa",
+      "name": "Nome della tappa",
+      "renameHelp": "Scegli un luogo vicino o scrivi un nome. Vuoto = nome automatico",
+      "noPlaces": "Nessun luogo con nome qui vicino"
     }
   },
   "notes": {

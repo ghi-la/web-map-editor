@@ -11,6 +11,7 @@ import { useProjectStore, type LngLat, type Route } from '@/stores/project';
 import { snapToStreet } from '../api/routing-client';
 import { insertWaypoint, legIndexAt, moveWaypoint, removeWaypoint } from '../lib/waypoints';
 import { WaypointDot } from './waypoint-dot';
+import { useMapPlaces, useWaypointLabels } from '../hooks/use-waypoint-names';
 
 const PREVIEW = 'ev-waypoint-preview';
 
@@ -26,6 +27,7 @@ export function WaypointEditor({ route }: { route: Route }) {
   const wps = useMemo(() => route.waypoints ?? [], [route.waypoints]);
   const profile = route.profile ?? 'foot';
   const editable = !route.locked && route.visible;
+  const labels = useWaypointLabels(route, useMapPlaces(current?.getMap()));
 
   const commitMove = async (index: number, raw: LngLat) => {
     const p = await snapToStreet(qc, profile, raw);
@@ -121,8 +123,8 @@ export function WaypointEditor({ route }: { route: Route }) {
       )}
       {wps.map((w, i) => {
         const role = i === 0 ? 'start' : i === wps.length - 1 ? 'end' : 'via';
-        const label =
-          role === 'start' ? t('start') : role === 'end' ? t('end') : t('via', { n: i });
+        const { name, role: roleLabel, named } = labels[i] ?? { name: '', role: '', named: false };
+        const label = named ? `${roleLabel}: ${name}` : name;
         // Controlled marker: follow the drag, then the snapped result.
         const pos = drag?.kind === 'move' && drag.index === i ? drag.at : w;
         return (

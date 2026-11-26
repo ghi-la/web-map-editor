@@ -66,7 +66,7 @@ export function ExportDialog({ mapId = 'main' }: { mapId?: string }) {
     // Selection halos and edit handles must not end up in the export.
     const ui = useEditorUi.getState();
     const { selectedId } = ui;
-    ui.select(null);
+    ui.select(null, { reveal: false });
     try {
       await nextFrame();
       const project = toProject(useProjectStore.getState());
@@ -126,7 +126,7 @@ export function ExportDialog({ mapId = 'main' }: { mapId?: string }) {
       console.error(e);
       setError(t('failed'));
     } finally {
-      ui.select(selectedId);
+      ui.select(selectedId, { reveal: false });
       setBusy(false);
     }
   };

@@ -12,7 +12,7 @@ import {
 export const DEFAULT_POI: Record<PoiCategory, boolean> = Object.fromEntries(
   POI_CATEGORIES.map((c) => [
     c,
-    ['museums', 'attractions', 'streetNames', 'placeNames'].includes(c),
+    ['museums', 'monuments', 'attractions', 'streetNames', 'placeNames'].includes(c),
   ]),
 ) as Record<PoiCategory, boolean>;
 

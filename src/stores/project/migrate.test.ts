@@ -39,6 +39,20 @@ describe('migrate', () => {
     expect(p.poi.museums).toBe(false);
   });
 
+  it('split categories inherit the setting of the one they came from', () => {
+    const raw = {
+      ...JSON.parse(JSON.stringify(createEmptyProject())),
+      poi: { attractions: true, services: false },
+    };
+    const p = migrate(raw);
+    expect(p.poi.monuments).toBe(true);
+    expect(p.poi.parking).toBe(false);
+    // Once saved separately, each keeps its own value.
+    const split = migrate({ ...raw, poi: { attractions: true, monuments: false, services: true } });
+    expect(split.poi.monuments).toBe(false);
+    expect(split.poi.parking).toBe(true);
+  });
+
   it('applies defaults for optional flags', () => {
     const raw = JSON.parse(JSON.stringify(createEmptyProject()));
     delete raw.dimBasemap;

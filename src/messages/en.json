@@ -16,20 +16,23 @@
     "loading": "Loading map…",
     "styleError": "Could not load the map style.",
     "retry": "Retry",
-    "satelliteLabels": "Names and points of interest on the photo"
+    "satelliteLabels": "Names and points of interest on the photo",
+    "layers": "Layers"
   },
   "poi": {
     "title": "Points of interest",
     "categories": {
       "museums": "Museums and culture",
-      "attractions": "Monuments and attractions",
+      "attractions": "Attractions and viewpoints",
       "food": "Restaurants and bars",
       "shops": "Shops",
       "transport": "Transport",
-      "services": "Services (WC, pharmacies, parking)",
+      "services": "Services (WC, pharmacies, ATMs)",
       "streetNames": "Street and square names",
       "placeNames": "Neighbourhood names",
-      "housenumbers": "House numbers"
+      "housenumbers": "House numbers",
+      "monuments": "Monuments and places of worship",
+      "parking": "Parking"
     },
     "inView": "Points in this area",
     "list": {
@@ -37,7 +40,9 @@
       "summary": "{count, plural, =0 {No points visible in this area} one {# point in this area} other {# points in this area}}{hidden, plural, =0 {} one {, # hidden} other {, # hidden}}. Click to show or hide them.",
       "showAll": "Show all",
       "hideAll": "Hide all",
-      "restoreAll": "Show all hidden points again ({count})"
+      "restoreAll": "Show all hidden points again ({count})",
+      "search": "Search points",
+      "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}} · ↑↓ to move, Space to show/hide, Z to center"
     }
   },
   "search": {
@@ -97,7 +102,9 @@
     "properties": "Properties",
     "map": "Map",
     "layers": "Elements",
-    "toggle": "Elements and properties panel"
+    "toggle": "Elements and properties panel",
+    "open": "Open panel",
+    "close": "Close panel"
   },
   "tools": {
     "label": "Tools",
@@ -194,12 +201,19 @@
     "failed": "{count, plural, one {One leg could not be routed} other {# legs could not be routed}}: shown as a dashed straight line.",
     "waypoints": {
       "title": "{count, plural, one {# stop} other {# stops}}",
-      "editHint": "Drag stops on the map, drag the line to add one, double-click a stop to remove it.",
+      "editHint": "Drag stops on the map, drag the line to add one, double-click a stop to remove it. In the list, drag ⋮⋮ to change the order.",
       "start": "Start",
       "end": "Finish",
       "via": "Stop {n}",
       "remove": "Remove stop",
-      "hint": "drag to move, double-click to remove"
+      "hint": "drag to move, double-click to remove",
+      "listLabel": "Route stops",
+      "reorder": "Move stop",
+      "reorderHint": "Drag, or use the up/down arrows, to change the order",
+      "rename": "Rename stop",
+      "name": "Stop name",
+      "renameHelp": "Pick a nearby place or type a name. Empty = automatic name",
+      "noPlaces": "No named places nearby"
     }
   },
   "notes": {

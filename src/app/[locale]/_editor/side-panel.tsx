@@ -1,49 +1,52 @@
 'use client';
 
-import { useState } from 'react';
-import { Box, Tab, Tabs } from '@mui/material';
+import { Box, IconButton, Tab, Tabs, Tooltip } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import { useTranslations } from 'next-intl';
 import { PanelSection } from '@/components/panel-section';
 import { LayersPanel } from '@/features/layers-panel';
-import { BasemapSwitcher } from '@/features/map';
 import { PoiList, PoiToggles } from '@/features/poi';
-import { useEditorUi } from '@/stores/editor-ui';
+import { useEditorUi, type PanelTab } from '@/stores/editor-ui';
 import { PropertiesPanel } from './properties-panel';
-
-type TabKey = 'layers' | 'properties' | 'map';
 
 export function SidePanel() {
   const t = useTranslations();
-  const [tab, setTab] = useState<TabKey>('properties');
-  const selectedId = useEditorUi((s) => s.selectedId);
-
-  // Selecting an element brings its properties forward, unless the user is working in the list.
-  const [prevSelected, setPrevSelected] = useState(selectedId);
-  if (selectedId !== prevSelected) {
-    setPrevSelected(selectedId);
-    if (selectedId && tab === 'map') setTab('properties');
-  }
+  const tab = useEditorUi((s) => s.panelTab);
+  const setTab = useEditorUi((s) => s.setPanelTab);
+  const hasSelection = useEditorUi((s) => !!s.selectedId);
+  const setOpen = useEditorUi((s) => s.setRightPanelOpen);
+  // Selection drives the "Properties" tab (see `select` in the UI store).
+  const current: PanelTab = tab === 'properties' && !hasSelection ? 'map' : tab;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Tabs
-        value={tab}
-        onChange={(_, v: TabKey) => setTab(v)}
-        variant="fullWidth"
-        sx={{ borderBottom: 1, borderColor: 'divider' }}
-      >
-        <Tab value="layers" label={t('panel.layers')} />
-        <Tab value="properties" label={t('panel.properties')} />
-        <Tab value="map" label={t('panel.map')} />
-      </Tabs>
+      <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={current}
+          onChange={(_, v: PanelTab) => setTab(v)}
+          variant="fullWidth"
+          sx={{ flex: 1, minWidth: 0 }}
+        >
+          <Tab value="layers" label={t('panel.layers')} />
+          <Tab value="properties" label={t('panel.properties')} disabled={!hasSelection} />
+          <Tab value="map" label={t('panel.map')} />
+        </Tabs>
+        <Tooltip title={t('panel.close')}>
+          <IconButton
+            size="small"
+            onClick={() => setOpen(false)}
+            aria-label={t('panel.close')}
+            sx={{ mx: 0.5 }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Box>
       <Box sx={{ flex: 1, overflowY: 'auto' }}>
-        {tab === 'layers' && <LayersPanel />}
-        {tab === 'properties' && <PropertiesPanel />}
-        {tab === 'map' && (
+        {current === 'layers' && <LayersPanel />}
+        {current === 'properties' && <PropertiesPanel />}
+        {current === 'map' && (
           <>
-            <PanelSection title={t('map.basemap')}>
-              <BasemapSwitcher />
-            </PanelSection>
             <PanelSection title={t('poi.title')}>
               <PoiToggles />
             </PanelSection>

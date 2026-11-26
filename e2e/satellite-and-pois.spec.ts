@@ -8,7 +8,7 @@ const saved = (page: Page) =>
 
 test('satellite basemap with optional labels', async ({ page }) => {
   await openEditor(page);
-  await page.getByRole('tab', { name: 'Mappa' }).click();
+  await page.getByRole('button', { name: 'Mappa di base' }).click();
   await page.getByRole('button', { name: 'Satellite' }).click();
   const labels = page.getByLabel('Nomi e punti di interesse sulla foto');
   await expect(labels).toBeChecked();
@@ -27,7 +27,8 @@ test('hide and show single POIs in the visible area', async ({ page }) => {
     'Ristoranti e bar',
     'Negozi',
     'Trasporti',
-    'Servizi (WC, farmacie, parcheggi)',
+    'Servizi (WC, farmacie, bancomat)',
+    'Parcheggi',
   ]) {
     await page.getByRole('checkbox', { name }).check();
   }

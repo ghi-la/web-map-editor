@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Box,
   IconButton,
@@ -59,6 +59,9 @@ export function LayersPanel({ mapId = 'main' }: { mapId?: string }) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const originalName = useRef<string>('');
+  // Cleared on Enter/Escape so the blur fired by unmounting the input does not commit again.
+  const renameActive = useRef(false);
 
   const ordered = elements.map((el, index) => ({ el, index })).reverse();
   const n = elements.length;
@@ -84,11 +87,26 @@ export function LayersPanel({ mapId = 'main' }: { mapId?: string }) {
     );
   };
 
-  const rename = (el: MapElement, value: string) => {
-    const v = value.trim() || undefined;
+  // Renaming applies live while typing; Escape puts the original name back.
+  const setName = (el: MapElement, value: string | undefined) =>
     updateElement<MapElement>(el.id, (x) =>
-      x.type === 'note' ? { ...x, title: v ?? '' } : { ...x, name: v },
+      x.type === 'note' ? { ...x, title: value ?? '' } : { ...x, name: value },
     );
+  const startRename = (el: MapElement) => {
+    originalName.current = el.type === 'note' ? el.title : (el.name ?? '');
+    renameActive.current = true;
+    setRenaming(el.id);
+  };
+  const finishRename = (el: MapElement, value: string) => {
+    if (!renameActive.current) return;
+    renameActive.current = false;
+    setName(el, value.trim() || undefined);
+    setRenaming(null);
+  };
+  const cancelRename = (el: MapElement) => {
+    if (!renameActive.current) return;
+    renameActive.current = false;
+    setName(el, originalName.current || undefined);
     setRenaming(null);
   };
 
@@ -139,7 +157,7 @@ export function LayersPanel({ mapId = 'main' }: { mapId?: string }) {
           >
             <ListItemButton
               selected={selected}
-              onClick={() => useEditorUi.getState().select(el.id)}
+              onClick={() => useEditorUi.getState().select(el.id, { reveal: false })}
               onDoubleClick={() => zoomTo(el)}
               sx={{ pr: 0.5, gap: 0.5 }}
             >
@@ -154,13 +172,14 @@ export function LayersPanel({ mapId = 'main' }: { mapId?: string }) {
               {renaming === el.id ? (
                 <InputBase
                   autoFocus
-                  defaultValue={el.type === 'note' ? el.title : (el.name ?? '')}
-                  placeholder={name}
+                  value={el.type === 'note' ? el.title : (el.name ?? '')}
+                  placeholder={t(`types.${el.type}`)}
                   onClick={(e) => e.stopPropagation()}
-                  onBlur={(e) => rename(el, e.target.value)}
+                  onChange={(e) => setName(el, e.target.value || undefined)}
+                  onBlur={(e) => finishRename(el, e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') rename(el, (e.target as HTMLInputElement).value);
-                    if (e.key === 'Escape') setRenaming(null);
+                    if (e.key === 'Enter') finishRename(el, (e.target as HTMLInputElement).value);
+                    if (e.key === 'Escape') cancelRename(el);
                     e.stopPropagation();
                   }}
                   inputProps={{ 'aria-label': t('name') }}
@@ -173,7 +192,7 @@ export function LayersPanel({ mapId = 'main' }: { mapId?: string }) {
                   sx={{ flex: 1 }}
                   onDoubleClick={(e) => {
                     e.stopPropagation();
-                    setRenaming(el.id);
+                    startRename(el);
                   }}
                   title={t('renameHint')}
                 >

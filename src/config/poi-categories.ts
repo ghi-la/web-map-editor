@@ -78,6 +78,25 @@ export const POI_CATEGORY_DEFS: Record<PoiCategory, PoiCategoryDef> = {
       ),
     ],
   },
+  monuments: {
+    kind: 'custom',
+    layers: [
+      poiLayer(
+        'monuments',
+        [
+          'monument',
+          'memorial',
+          'castle',
+          'ruins',
+          'archaeological_site',
+          'place_of_worship',
+          'wayside_shrine',
+        ],
+        '#6d4c41',
+        13,
+      ),
+    ],
+  },
   attractions: {
     kind: 'custom',
     layers: [
@@ -85,13 +104,11 @@ export const POI_CATEGORY_DEFS: Record<PoiCategory, PoiCategoryDef> = {
         'attractions',
         [
           'attraction',
-          'monument',
-          'castle',
-          'place_of_worship',
           'information',
           'zoo',
           'aquarium',
           'amusement_park',
+          'theme_park',
           'stadium',
           'viewpoint',
         ],
@@ -158,6 +175,12 @@ export const POI_CATEGORY_DEFS: Record<PoiCategory, PoiCategoryDef> = {
       ),
     ],
   },
+  parking: {
+    kind: 'custom',
+    layers: [
+      poiLayer('parking', ['parking', 'bicycle_parking', 'motorcycle_parking'], '#3949ab', 15),
+    ],
+  },
   services: {
     kind: 'custom',
     layers: [
@@ -166,7 +189,6 @@ export const POI_CATEGORY_DEFS: Record<PoiCategory, PoiCategoryDef> = {
         [
           'toilets',
           'pharmacy',
-          'parking',
           'hospital',
           'doctors',
           'dentist',
@@ -176,7 +198,6 @@ export const POI_CATEGORY_DEFS: Record<PoiCategory, PoiCategoryDef> = {
           'post',
           'drinking_water',
           'fuel',
-          'bicycle_parking',
           'fire_station',
           'town_hall',
         ],

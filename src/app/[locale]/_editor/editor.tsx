@@ -4,7 +4,6 @@ import {
   AppBar,
   Box,
   Divider,
-  Drawer,
   IconButton,
   Toolbar,
   Tooltip,
@@ -12,7 +11,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import TuneIcon from '@mui/icons-material/Tune';
+import ViewSidebarIcon from '@mui/icons-material/ViewSidebarOutlined';
 import MapIcon from '@mui/icons-material/Map';
 import { useTranslations } from 'next-intl';
 import { MapProvider } from '@vis.gl/react-maplibre';
@@ -20,7 +19,7 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { MapImages } from '@/components/map-images';
 import { UndoRedoButtons } from '@/components/undo-redo-buttons';
 import { ToolBar, ToolHint } from '@/features/drawing';
-import { MapCanvas } from '@/features/map';
+import { BasemapControl, MapCanvas } from '@/features/map';
 import { NoteMarkers, NoteTool } from '@/features/notes';
 import { PoiLayersSync } from '@/features/poi';
 import {
@@ -54,9 +53,9 @@ const PANEL_WIDTH = 320;
 export function Editor() {
   const t = useTranslations();
   const theme = useTheme();
-  // Tablets in portrait and phones: the panel becomes an overlay drawer.
+  // Tablets in portrait and phones: the panel overlays the map instead of sitting beside it.
   const compact = useMediaQuery(theme.breakpoints.down('md'));
-  const panelOpen = useEditorUi((s) => s.rightPanelOpen);
+  const panelOpen = useEditorUi((s) => s.rightPanelOpen ?? !compact);
   const setPanelOpen = useEditorUi((s) => s.setRightPanelOpen);
   const interactions = useMapInteractions();
   const basemap = useProjectStore((s) => s.doc.basemap);
@@ -95,17 +94,17 @@ export function Editor() {
             </Box>
             <LocaleSwitcher />
             <AboutButton />
-            {compact && (
-              <Tooltip title={t('panel.toggle')}>
-                <IconButton
-                  color="inherit"
-                  onClick={() => setPanelOpen(!panelOpen)}
-                  aria-label={t('panel.toggle')}
-                >
-                  <TuneIcon />
-                </IconButton>
-              </Tooltip>
-            )}
+            <Tooltip title={t(panelOpen ? 'panel.close' : 'panel.open')}>
+              <IconButton
+                color="inherit"
+                onClick={() => setPanelOpen(!panelOpen)}
+                aria-label={t('panel.toggle')}
+                aria-expanded={panelOpen}
+                aria-controls="side-panel"
+              >
+                <ViewSidebarIcon />
+              </IconButton>
+            </Tooltip>
           </Toolbar>
         </AppBar>
         <StorageBanner />
@@ -113,6 +112,7 @@ export function Editor() {
           <Box component="main" sx={{ flex: 1, position: 'relative', minWidth: 0 }}>
             <ToolBar />
             <ToolHint />
+            <BasemapControl />
             <FileDropZone>
               <MapCanvas {...interactions}>
                 <PoiLayersSync />
@@ -132,36 +132,38 @@ export function Editor() {
               </MapCanvas>
             </FileDropZone>
           </Box>
-          {compact ? (
-            // Non-modal overlay: the map stays usable next to it.
-            <Drawer
-              variant="persistent"
-              anchor="right"
-              open={panelOpen}
-              sx={{
-                '& .MuiDrawer-paper': {
-                  width: PANEL_WIDTH,
-                  maxWidth: '85vw',
-                  position: 'absolute',
-                  height: '100%',
-                  boxShadow: 4,
-                },
-              }}
-            >
+          <Box
+            id="side-panel"
+            component="aside"
+            aria-label={t('panel.toggle')}
+            // Closed: out of the tab order and hidden from assistive tech.
+            inert={!panelOpen}
+            sx={{
+              width: panelOpen ? PANEL_WIDTH : 0,
+              maxWidth: '85vw',
+              flexShrink: 0,
+              overflow: 'hidden',
+              bgcolor: 'background.paper',
+              borderLeft: panelOpen ? 1 : 0,
+              borderColor: 'divider',
+              transition: theme.transitions.create('width', {
+                duration: theme.transitions.duration.shorter,
+              }),
+              ...(compact && {
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                bottom: 0,
+                zIndex: 3,
+                boxShadow: panelOpen ? 4 : 0,
+              }),
+            }}
+          >
+            {/* Fixed width inside: the content is clipped, not reflowed, while sliding. */}
+            <Box sx={{ width: PANEL_WIDTH, maxWidth: '85vw', height: '100%' }}>
               <SidePanel />
-            </Drawer>
-          ) : (
-            <Drawer
-              variant="permanent"
-              anchor="right"
-              sx={{
-                width: PANEL_WIDTH,
-                '& .MuiDrawer-paper': { width: PANEL_WIDTH, position: 'relative' },
-              }}
-            >
-              <SidePanel />
-            </Drawer>
-          )}
+            </Box>
+          </Box>
         </Box>
         <PersistStatus />
         <ProjectDialogs />

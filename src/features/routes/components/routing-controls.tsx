@@ -3,27 +3,21 @@
 import {
   Alert,
   Button,
-  IconButton,
   LinearProgress,
-  List,
-  ListItem,
-  ListItemText,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
-import CloseIcon from '@mui/icons-material/Close';
 import { useTranslations } from 'next-intl';
 import { ROUTE_PROFILES } from '@/config/routing';
 import { useProjectStore, type Route, type RouteProfile } from '@/stores/project';
 import { reverseRoute } from '../lib/route-ops';
-import { removeWaypoint } from '../lib/waypoints';
 import { useRoutingStatus } from '../stores/routing-status';
+import { WaypointList } from './waypoint-list';
 
 const ICONS: Record<RouteProfile, React.ReactElement> = {
   foot: <DirectionsWalkIcon fontSize="small" />,
@@ -109,42 +103,7 @@ export function RoutingControls({ route }: { route: Route }) {
         <Typography variant="caption" color="text.secondary">
           {t('waypoints.editHint')}
         </Typography>
-        <List dense disablePadding>
-          {wps.map((w, i) => (
-            <ListItem
-              key={i}
-              disableGutters
-              secondaryAction={
-                wps.length > 2 && !route.locked ? (
-                  <Tooltip title={t('waypoints.remove')}>
-                    <IconButton
-                      edge="end"
-                      size="small"
-                      aria-label={`${t('waypoints.remove')} ${i + 1}`}
-                      onClick={() => {
-                        const edit = removeWaypoint(route, i);
-                        if (edit) update<Route>(route.id, () => edit.route);
-                      }}
-                    >
-                      <CloseIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                ) : undefined
-              }
-            >
-              <ListItemText
-                primary={
-                  i === 0
-                    ? t('waypoints.start')
-                    : i === wps.length - 1
-                      ? t('waypoints.end')
-                      : t('waypoints.via', { n: i })
-                }
-                secondary={`${w[1].toFixed(5)}, ${w[0].toFixed(5)}`}
-              />
-            </ListItem>
-          ))}
-        </List>
+        <WaypointList route={route} />
       </div>
     </Stack>
   );
