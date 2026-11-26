@@ -133,5 +133,24 @@
         "other": "Area"
       }
     }
+  },
+  "routes": {
+    "length": "Length",
+    "reverse": "Reverse direction",
+    "line": "Line",
+    "color": "Color",
+    "width": "Width",
+    "opacity": "Opacity",
+    "dashed": "Dashed",
+    "casing": "White outline (readability)",
+    "arrows": "Arrows",
+    "showArrows": "Show direction arrows",
+    "arrowSpacing": "Arrow spacing",
+    "arrowSize": "Arrow size",
+    "profiles": {
+      "foot": "Walking",
+      "bike": "Cycling",
+      "car": "Driving"
+    }
   }
 }

@@ -8,6 +8,7 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { ToolBar, ToolHint } from '@/features/drawing';
 import { MapCanvas } from '@/features/map';
 import { PoiLayersSync } from '@/features/poi';
+import { RouteImages } from '@/features/routes';
 import { PersistStatus, ProjectTitle, StorageBanner } from '@/features/project';
 import { SearchBox } from '@/features/search';
 import { OsmZonePicker } from '@/features/zones';
@@ -61,6 +62,7 @@ export function Editor() {
             <ToolHint />
             <MapCanvas {...interactions}>
               <PoiLayersSync />
+              <RouteImages />
               <ElementLayers />
               {/* Terra Draw must be re-created when the style (basemap) is replaced. */}
               <DrawingBridge key={basemap} />

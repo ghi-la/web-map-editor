@@ -73,6 +73,12 @@ export function MapCanvas({ children, ...rest }: MapCanvasProps) {
       }}
       mapStyle={style.data}
       onMoveEnd={onMoveEnd}
+      onLoad={(e) => {
+        // Debug/E2E handle, never in production builds.
+        if (process.env.NODE_ENV !== 'production') {
+          (window as unknown as { __evMap?: unknown }).__evMap = e.target;
+        }
+      }}
       style={{ width: '100%', height: '100%' }}
       attributionControl={{ compact: false }}
       {...rest}

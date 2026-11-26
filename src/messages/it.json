@@ -133,5 +133,24 @@
         "other": "Area"
       }
     }
+  },
+  "routes": {
+    "length": "Lunghezza",
+    "reverse": "Inverti direzione",
+    "line": "Linea",
+    "color": "Colore",
+    "width": "Spessore",
+    "opacity": "Opacità",
+    "dashed": "Tratteggiata",
+    "casing": "Bordo bianco (leggibilità)",
+    "arrows": "Frecce",
+    "showArrows": "Mostra frecce di direzione",
+    "arrowSpacing": "Distanza tra le frecce",
+    "arrowSize": "Dimensione frecce",
+    "profiles": {
+      "foot": "A piedi",
+      "bike": "In bici",
+      "car": "In auto"
+    }
   }
 }

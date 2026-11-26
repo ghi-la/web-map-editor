@@ -8,9 +8,13 @@ import {
   type DrawMode,
   type EditTarget,
 } from '@/features/drawing';
+import { createRoute } from '@/features/routes';
 import { applyZoneEdit, createZone, nextZoneColor } from '@/features/zones';
 import { useEditorUi, type Tool } from '@/stores/editor-ui';
 import { useProjectStore, type MapElement, type Zone } from '@/stores/project';
+
+/** Strong, distinguishable colors for routes (they must stand out on the basemap). */
+const ROUTE_COLORS = ['#d32f2f', '#1976d2', '#388e3c', '#7b1fa2', '#f57c00', '#c2185b'];
 
 export function toolToDrawMode(tool: Tool): DrawMode | null {
   if (tool.kind === 'zone') return tool.mode === 'osm' ? null : tool.mode;
@@ -30,16 +34,16 @@ function editTargetFor(el: MapElement | undefined): EditTarget | null {
   return null;
 }
 
-export function DrawingBridge({
-  onRouteCreate,
-}: {
-  onRouteCreate?: (mode: DrawMode, g: LineString) => void;
-}) {
+export function DrawingBridge() {
   const { current } = useMap();
   const tool = useEditorUi((s) => s.tool);
   const editingId = useEditorUi((s) => s.editingId);
   const editing = useProjectStore((s) => s.doc.elements.find((e) => e.id === editingId));
   const zoneCount = useProjectStore((s) => s.doc.elements.filter((e) => e.type === 'zone').length);
+  const routeCount = useProjectStore(
+    (s) => s.doc.elements.filter((e) => e.type === 'route').length,
+  );
+  const routeColor = ROUTE_COLORS[routeCount % ROUTE_COLORS.length];
   const mode = toolToDrawMode(tool);
 
   const onCreate = (m: DrawMode, geometry: Polygon | LineString) => {
@@ -65,7 +69,16 @@ export function DrawingBridge({
       ui.setTool({ kind: 'select' });
       ui.select(zone.id);
     } else {
-      onRouteCreate?.(m, geometry);
+      const route = createRoute({
+        mode: m === 'freehand-linestring' ? 'freehand' : 'polyline',
+        geometry,
+        color: routeColor,
+        simplifyTolerance:
+          m === 'freehand-linestring' ? pixelToleranceDegrees(current?.getZoom() ?? 15) : undefined,
+      });
+      addElement(route);
+      ui.setTool({ kind: 'select' });
+      ui.select(route.id);
     }
   };
 
@@ -82,7 +95,7 @@ export function DrawingBridge({
     <TerraDrawController
       mode={mode}
       edit={mode ? null : editTargetFor(editing)}
-      color={tool.kind === 'route' ? '#d32f2f' : nextZoneColor(zoneCount)}
+      color={tool.kind === 'route' ? routeColor : nextZoneColor(zoneCount)}
       onCreate={onCreate}
       onEditCommit={onEditCommit}
       onEditEnd={() => useEditorUi.getState().setEditing(null)}

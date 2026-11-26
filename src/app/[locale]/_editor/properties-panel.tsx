@@ -8,6 +8,7 @@ import LockOpenIcon from '@mui/icons-material/LockOpen';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
 import { useTranslations } from 'next-intl';
+import { RouteProperties } from '@/features/routes';
 import { ZoneProperties } from '@/features/zones';
 import { useEditorUi } from '@/stores/editor-ui';
 import { selectElementById, useProjectStore } from '@/stores/project';
@@ -93,6 +94,7 @@ export function PropertiesPanel() {
         </Tooltip>
       </Stack>
       {el.type === 'zone' && <ZoneProperties zone={el} />}
+      {el.type === 'route' && <RouteProperties route={el} />}
     </Box>
   );
 }
