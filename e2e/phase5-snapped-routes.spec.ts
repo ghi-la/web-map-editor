@@ -139,3 +139,36 @@ test('reorder stops from the list and give them a custom name', async ({ page })
   })[];
   expect(r.waypointNames).toEqual([null, 'Piazza del Duomo', null]);
 });
+
+test('add stops to a finished route', async ({ page }) => {
+  await mockRouting(page);
+  await seedView(page, [9.1885, 45.465], 16);
+  const { at } = await openEditor(page);
+  await drawRoute(page, at);
+  await expect(page.getByText('3 tappe')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Aggiungi tappe' }).click();
+  await expect(page.getByRole('button', { name: 'Fine' })).toBeVisible();
+  for (const [dx, dy] of [
+    [200, -120],
+    [120, -200],
+  ] as const) {
+    await page.mouse.click(...at(dx, dy));
+    await page.waitForTimeout(500);
+  }
+  await expect(page.getByText('5 tappe')).toBeVisible();
+  await page.getByRole('button', { name: 'Fine' }).click();
+  await expect(page.getByRole('button', { name: 'Aggiungi tappe' })).toBeVisible();
+
+  const [r] = (await savedElements(page)) as unknown as SavedRoute[];
+  expect(r.waypoints).toHaveLength(5);
+  await expect
+    .poll(async () =>
+      ((await savedElements(page)) as unknown as SavedRoute[])[0].legs.map(
+        (l) => l.coordinates.length,
+      ),
+    )
+    .toEqual([3, 3, 3, 3]);
+  // Only one route: the clicks extended it instead of drawing a new one.
+  expect(await savedElements(page)).toHaveLength(1);
+});

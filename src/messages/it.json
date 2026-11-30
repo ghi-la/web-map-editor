@@ -135,7 +135,8 @@
     "routeHints": {
       "snapped": "Clicca per aggiungere tappe: il percorso segue le strade. Esc per finire",
       "polyline": "Clicca per aggiungere punti, clicca sull'ultimo punto per finire",
-      "freehand": "Clicca, muovi il mouse per disegnare, clicca per finire"
+      "freehand": "Clicca, muovi il mouse per disegnare, clicca per finire",
+      "extend": "Clicca sulla mappa per aggiungere tappe in fondo al percorso. Doppio clic per finire"
     },
     "noteHint": "Clicca su una zona, un percorso o un punto della mappa"
   },
@@ -213,7 +214,10 @@
       "rename": "Rinomina tappa",
       "name": "Nome della tappa",
       "renameHelp": "Scegli un luogo vicino o scrivi un nome. Vuoto = nome automatico",
-      "noPlaces": "Nessun luogo con nome qui vicino"
+      "noPlaces": "Nessun luogo con nome qui vicino",
+      "add": "Aggiungi tappe",
+      "addDone": "Fine",
+      "addHelp": "Le nuove tappe si aggiungono in fondo: poi puoi riordinarle nell'elenco."
     }
   },
   "notes": {

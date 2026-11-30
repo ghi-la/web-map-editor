@@ -12,8 +12,11 @@ import {
 import DirectionsWalkIcon from '@mui/icons-material/DirectionsWalk';
 import DirectionsBikeIcon from '@mui/icons-material/DirectionsBike';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import AddLocationAltIcon from '@mui/icons-material/AddLocationAlt';
+import CheckIcon from '@mui/icons-material/Check';
 import { useTranslations } from 'next-intl';
 import { ROUTE_PROFILES } from '@/config/routing';
+import { useEditorUi } from '@/stores/editor-ui';
 import { useProjectStore, type Route, type RouteProfile } from '@/stores/project';
 import { reverseRoute } from '../lib/route-ops';
 import { useRoutingStatus } from '../stores/routing-status';
@@ -40,6 +43,15 @@ export function RoutingControls({ route }: { route: Route }) {
   const queue = useRoutingStatus((s) => s.queue);
   const wps = route.waypoints ?? [];
   const failed = route.failedLegs ?? [];
+  const extending = useEditorUi(
+    (s) => s.tool.kind === 'route' && s.tool.mode === 'snapped' && s.tool.extendId === route.id,
+  );
+  const toggleExtend = () =>
+    useEditorUi
+      .getState()
+      .setTool(
+        extending ? { kind: 'select' } : { kind: 'route', mode: 'snapped', extendId: route.id },
+      );
 
   const setProfile = (profile: RouteProfile) => {
     update<Route>(route.id, (r) => ({ ...r, profile }));
@@ -104,6 +116,23 @@ export function RoutingControls({ route }: { route: Route }) {
           {t('waypoints.editHint')}
         </Typography>
         <WaypointList route={route} />
+        <Button
+          size="small"
+          fullWidth
+          variant={extending ? 'contained' : 'outlined'}
+          startIcon={extending ? <CheckIcon /> : <AddLocationAltIcon />}
+          disabled={(route.locked || !route.visible) && !extending}
+          aria-pressed={extending}
+          onClick={toggleExtend}
+          sx={{ mt: 1 }}
+        >
+          {t(extending ? 'waypoints.addDone' : 'waypoints.add')}
+        </Button>
+        {extending && (
+          <Typography variant="caption" color="text.secondary" role="status">
+            {t('waypoints.addHelp')}
+          </Typography>
+        )}
       </div>
     </Stack>
   );

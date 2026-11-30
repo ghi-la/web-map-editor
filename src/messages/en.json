@@ -135,7 +135,8 @@
     "routeHints": {
       "snapped": "Click to add stops: the route follows the streets. Esc to finish",
       "polyline": "Click to add points, click the last point to finish",
-      "freehand": "Click, move the mouse to draw, click to finish"
+      "freehand": "Click, move the mouse to draw, click to finish",
+      "extend": "Click on the map to add stops at the end of the route. Double-click to finish"
     },
     "noteHint": "Click a zone, a route or a point on the map"
   },
@@ -213,7 +214,10 @@
       "rename": "Rename stop",
       "name": "Stop name",
       "renameHelp": "Pick a nearby place or type a name. Empty = automatic name",
-      "noPlaces": "No named places nearby"
+      "noPlaces": "No named places nearby",
+      "add": "Add stops",
+      "addDone": "Done",
+      "addHelp": "New stops are added at the end: you can then reorder them in the list."
     }
   },
   "notes": {

@@ -17,6 +17,7 @@ type Props = { active: boolean; color: string; profile: RouteProfile };
 /**
  * "Follow streets" drawing: each click adds a waypoint snapped to the street network and the
  * leg from the previous one is routed by RoutingSync. Esc or double-click finishes.
+ * With `extendId` on the tool, clicks add stops at the end of that existing route.
  */
 export function SnappedRouteTool({ active, color, profile }: Props) {
   const { current } = useMap();
@@ -25,6 +26,9 @@ export function SnappedRouteTool({ active, color, profile }: Props) {
   const [snapping, setSnapping] = useState(false);
   const draftId = useRef<string | null>(null);
   const lastClick = useRef<{ x: number; y: number; t: number } | null>(null);
+  const extendId = useEditorUi((s) =>
+    s.tool.kind === 'route' && s.tool.mode === 'snapped' ? s.tool.extendId : undefined,
+  );
 
   // Starting/stopping the tool resets the draft.
   const [wasActive, setWasActive] = useState(active);
@@ -32,9 +36,17 @@ export function SnappedRouteTool({ active, color, profile }: Props) {
     setWasActive(active);
     setFirst(null);
   }
+  // Extending an existing route: every click appends to it, like a route being drawn.
   useEffect(() => {
-    draftId.current = null;
-  }, [active]);
+    draftId.current = active ? (extendId ?? null) : null;
+  }, [active, extendId]);
+  // The route being extended was deleted (or undone away): stop instead of starting a new one.
+  const extendGone = useProjectStore(
+    (s) => !!extendId && !s.doc.elements.some((x) => x.id === extendId),
+  );
+  useEffect(() => {
+    if (active && extendGone) useEditorUi.getState().setTool({ kind: 'select' });
+  }, [active, extendGone]);
 
   const onClick = useEffectEvent(async (e: MapMouseEvent) => {
     // Ignore the second click of a double-click (it finishes the route instead).

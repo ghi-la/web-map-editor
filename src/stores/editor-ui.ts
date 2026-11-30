@@ -8,7 +8,12 @@ import { create } from 'zustand';
 export type Tool =
   | { kind: 'select' }
   | { kind: 'zone'; mode: 'polygon' | 'freehand' | 'rectangle' | 'circle' | 'osm' }
-  | { kind: 'route'; mode: 'polyline' | 'freehand' | 'snapped' }
+  | {
+      kind: 'route';
+      mode: 'polyline' | 'freehand' | 'snapped';
+      /** Snapped mode only: append the clicked stops to this existing route. */
+      extendId?: string;
+    }
   | { kind: 'note' };
 
 export type PanelTab = 'layers' | 'properties' | 'map';

@@ -12,7 +12,7 @@ export function ToolHint() {
     tool.kind === 'zone'
       ? t(`zoneHints.${tool.mode}`)
       : tool.kind === 'route'
-        ? t(`routeHints.${tool.mode}`)
+        ? t(tool.extendId ? 'routeHints.extend' : `routeHints.${tool.mode}`)
         : tool.kind === 'note'
           ? t('noteHint')
           : null;
